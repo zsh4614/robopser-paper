@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RoboPSer 论文中文翻译：可靠且多样的机器人转笔</title>
-  <meta name="description" content="银河通用与清华团队 RoboPSer 论文中文翻译：通过引导式模型到策略精修，实现 98% 真机成功率的机器人转笔手内灵巧操作。">
+  <title>RoboPSer 论文中文翻译与初学者批注：可靠且多样的机器人转笔</title>
+  <meta name="description" content="RoboPSer 论文中文翻译与初学者批注，逐图讲解实验，拆解公式。银河通用与清华团队通过引导式模型到策略精修，实现 98% 真机成功率的机器人转笔手内灵巧操作。">
   <link rel="stylesheet" href="./_shared/js/katex.min.css">
   <style>
     @font-face {
@@ -105,6 +105,36 @@
       .toc-mobile { display: block; }
       h1 { font-size: 25px; }
     }
+
+    .reader-guide, .annotation { --teal: #096860; --tint: #f1f9f7; }
+    .reader-guide { margin: 0 0 1.25em; }
+    .reader-guide p { text-align: start; }
+    .reader-guide ol { padding-left: 1.45em; }
+    .reader-guide a { color: var(--teal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .reading-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--teal); }
+    .reading-tools button { font-family: inherit; color: var(--teal); border-color: var(--teal); cursor: pointer; }
+    .reading-tools button:hover { color: white; background: var(--teal); }
+    .annotation { margin: 1em 0 1.5em; font-size: 15px; border-left: 3px solid #29867b; border-radius: 0 7px 7px 0; background: var(--tint); overflow-wrap: anywhere; }
+    .annotation summary { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; line-height: 1.6; cursor: pointer; color: var(--ink); font-weight: 700; list-style: none; }
+    .annotation summary::-webkit-details-marker { display: none; }
+    .annotation summary::after { content: ''; width: 7px; height: 7px; flex: none; align-self: center; border: solid var(--teal); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -4px 2px 0 auto; }
+    .annotation[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+    .annotation summary:hover, .annotation-label { color: var(--teal); }
+    .annotation-label { font-size: 13px; white-space: nowrap; }
+    .annotation p { margin: 0; padding: 0 16px 12px; text-align: start; }
+    .annotation a { text-decoration: underline; text-underline-offset: 3px; }
+    .annotation:target { outline: 2px solid var(--teal); }
+    @media (max-width: 560px) {
+      .annotation summary { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 10px 12px; }
+      .annotation summary::after { grid-column: 2; grid-row: 1 / 3; }
+      .annotation p { padding: 0 12px 10px; }
+      .wrap { padding-inline: 16px; }
+      .topbar-inner { padding-inline: 12px; font-size: 12px; }
+      .paper-card { padding: 14px; }
+      article p { overflow-wrap: anywhere; text-align: start; }
+      article p .katex { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
@@ -127,18 +157,40 @@
   <div class="wrap">
     <aside class="sidebar">
       <p class="toc-title">目录</p>
-      <ul class="toc-list"><li class="toc-h2"><a href="#sec-1">摘要</a></li><li class="toc-h2"><a href="#sec-2">摘要</a></li><li class="toc-h2"><a href="#sec-3">引言</a></li><li class="toc-h2"><a href="#sec-4">结果</a></li><li class="toc-h3"><a href="#sec-5">动态转笔</a></li><li class="toc-h3"><a href="#sec-6">精细手指步态下的笔旋转</a></li><li class="toc-h3"><a href="#sec-7">在 LEAP 手上的验证</a></li><li class="toc-h3"><a href="#sec-8">超越转笔</a></li><li class="toc-h3"><a href="#sec-9">样本效率</a></li><li class="toc-h3"><a href="#sec-10">与基线方法的比较</a></li><li class="toc-h3"><a href="#sec-11">跨物体变体的泛化与适应</a></li><li class="toc-h3"><a href="#sec-12">对人类干扰的鲁棒性</a></li><li class="toc-h3"><a href="#sec-13">实现有效的人工引导校正优化</a></li><li class="toc-h3"><a href="#sec-14">用于用于基于模型精修的混合仿真</a></li><li class="toc-h3"><a href="#sec-15">结构化潜变量探索与残差执行</a></li><li class="toc-h2"><a href="#sec-16">讨论</a></li><li class="toc-h2"><a href="#sec-17">材料与方法</a></li><li class="toc-h3"><a href="#sec-18">人工引导的校正优化</a></li><li class="toc-h3"><a href="#sec-19">通过混合仿真进行基于模型的策略精修</a></li><li class="toc-h3"><a href="#sec-20">通过结构化残差真实世界 RL 提升可靠性</a></li><li class="toc-h3"><a href="#sec-21">统计分析</a></li><li class="toc-h2"><a href="#sec-22">致谢</a></li><li class="toc-h2"><a href="#sec-23">参考文献（保留原文）</a></li></ul>
+      <ul class="toc-list"><li class="toc-h2"><a href="#sec-1">初读导览</a></li><li class="toc-h2"><a href="#sec-2">摘要</a></li><li class="toc-h2"><a href="#sec-3">引言</a></li><li class="toc-h2"><a href="#sec-4">结果</a></li><li class="toc-h3"><a href="#sec-5">动态转笔</a></li><li class="toc-h3"><a href="#sec-6">精细手指步态下的笔旋转</a></li><li class="toc-h3"><a href="#sec-7">在 LEAP 手上的验证</a></li><li class="toc-h3"><a href="#sec-8">超越转笔</a></li><li class="toc-h3"><a href="#sec-9">样本效率</a></li><li class="toc-h3"><a href="#sec-10">与基线方法的比较</a></li><li class="toc-h3"><a href="#sec-11">跨物体变体的泛化与适应</a></li><li class="toc-h3"><a href="#sec-12">对人类干扰的鲁棒性</a></li><li class="toc-h3"><a href="#sec-13">实现有效的人工引导校正优化</a></li><li class="toc-h3"><a href="#sec-14">用于基于模型精修的混合仿真</a></li><li class="toc-h3"><a href="#sec-15">结构化潜变量探索与残差执行</a></li><li class="toc-h2"><a href="#sec-16">讨论</a></li><li class="toc-h2"><a href="#sec-17">材料与方法</a></li><li class="toc-h3"><a href="#sec-18">人工引导的校正优化</a></li><li class="toc-h3"><a href="#sec-19">通过混合仿真进行基于模型的策略精修</a></li><li class="toc-h3"><a href="#sec-20">通过结构化残差真实世界 RL 提升可靠性</a></li><li class="toc-h3"><a href="#sec-21">统计分析</a></li><li class="toc-h2"><a href="#sec-22">致谢</a></li><li class="toc-h2"><a href="#sec-23">参考文献（保留原文）</a></li></ul>
     </aside>
 
     <article id="content">
       <details class="toc-mobile">
         <summary>展开文章目录</summary>
-        <ul class="toc-list"><li class="toc-h2"><a href="#sec-1">摘要</a></li><li class="toc-h2"><a href="#sec-2">摘要</a></li><li class="toc-h2"><a href="#sec-3">引言</a></li><li class="toc-h2"><a href="#sec-4">结果</a></li><li class="toc-h3"><a href="#sec-5">动态转笔</a></li><li class="toc-h3"><a href="#sec-6">精细手指步态下的笔旋转</a></li><li class="toc-h3"><a href="#sec-7">在 LEAP 手上的验证</a></li><li class="toc-h3"><a href="#sec-8">超越转笔</a></li><li class="toc-h3"><a href="#sec-9">样本效率</a></li><li class="toc-h3"><a href="#sec-10">与基线方法的比较</a></li><li class="toc-h3"><a href="#sec-11">跨物体变体的泛化与适应</a></li><li class="toc-h3"><a href="#sec-12">对人类干扰的鲁棒性</a></li><li class="toc-h3"><a href="#sec-13">实现有效的人工引导校正优化</a></li><li class="toc-h3"><a href="#sec-14">用于用于基于模型精修的混合仿真</a></li><li class="toc-h3"><a href="#sec-15">结构化潜变量探索与残差执行</a></li><li class="toc-h2"><a href="#sec-16">讨论</a></li><li class="toc-h2"><a href="#sec-17">材料与方法</a></li><li class="toc-h3"><a href="#sec-18">人工引导的校正优化</a></li><li class="toc-h3"><a href="#sec-19">通过混合仿真进行基于模型的策略精修</a></li><li class="toc-h3"><a href="#sec-20">通过结构化残差真实世界 RL 提升可靠性</a></li><li class="toc-h3"><a href="#sec-21">统计分析</a></li><li class="toc-h2"><a href="#sec-22">致谢</a></li><li class="toc-h2"><a href="#sec-23">参考文献（保留原文）</a></li></ul>
+        <ul class="toc-list"><li class="toc-h2"><a href="#sec-1">初读导览</a></li><li class="toc-h2"><a href="#sec-2">摘要</a></li><li class="toc-h2"><a href="#sec-3">引言</a></li><li class="toc-h2"><a href="#sec-4">结果</a></li><li class="toc-h3"><a href="#sec-5">动态转笔</a></li><li class="toc-h3"><a href="#sec-6">精细手指步态下的笔旋转</a></li><li class="toc-h3"><a href="#sec-7">在 LEAP 手上的验证</a></li><li class="toc-h3"><a href="#sec-8">超越转笔</a></li><li class="toc-h3"><a href="#sec-9">样本效率</a></li><li class="toc-h3"><a href="#sec-10">与基线方法的比较</a></li><li class="toc-h3"><a href="#sec-11">跨物体变体的泛化与适应</a></li><li class="toc-h3"><a href="#sec-12">对人类干扰的鲁棒性</a></li><li class="toc-h3"><a href="#sec-13">实现有效的人工引导校正优化</a></li><li class="toc-h3"><a href="#sec-14">用于基于模型精修的混合仿真</a></li><li class="toc-h3"><a href="#sec-15">结构化潜变量探索与残差执行</a></li><li class="toc-h2"><a href="#sec-16">讨论</a></li><li class="toc-h2"><a href="#sec-17">材料与方法</a></li><li class="toc-h3"><a href="#sec-18">人工引导的校正优化</a></li><li class="toc-h3"><a href="#sec-19">通过混合仿真进行基于模型的策略精修</a></li><li class="toc-h3"><a href="#sec-20">通过结构化残差真实世界 RL 提升可靠性</a></li><li class="toc-h3"><a href="#sec-21">统计分析</a></li><li class="toc-h2"><a href="#sec-22">致谢</a></li><li class="toc-h2"><a href="#sec-23">参考文献（保留原文）</a></li></ul>
       </details>
-      <h2 id="sec-1">摘要<a class="anchor-link" href="#sec-1" aria-label="链接到此节">#</a></h2>
+      <h2 id="sec-1">初读导览<a class="anchor-link" href="#sec-1" aria-label="链接到此节">#</a></h2>
+<div class="reader-guide">
+  <p><strong>笔从无名指和小指之间滑出时，中指该什么时候落下？</strong>早了会挡住笔，晚了又可能接不住。读这篇论文，可以一直追着这个问题看。</p>
+  <ol>
+    <li><a href="#note-case">先看一次失败</a>，了解人怎样帮机器人找出该改的动作。</li>
+    <li><a href="#note-stages">再读图 3</a>，看三个阶段各自解决了什么问题。</li>
+    <li><a href="#note-feedback">最后拆解公式（4）</a>，看机器人怎样边转边调整手指。</li>
+  </ol>
+  <div class="reading-tools">
+    <span>绿色区域是本站补充的初学者批注，点击标题可展开。示例中的假设数值仅用于演算。</span>
+    <button type="button" class="btn" id="toggle-notes" hidden>展开全部批注</button>
+  </div>
+</div>
 <p><em>原文标题：Reliable and Diverse Robotic Pen Spinning via Guided Model-to-Policy Refinement</em></p>
 <h2 id="sec-2">摘要<a class="anchor-link" href="#sec-2" aria-label="链接到此节">#</a></h2>
 <p>当灵巧操作需要精确时序的作用力与接触切换时，即便对执行器、延迟和接触进行了标定，在仿真中训练的策略在真实机器人上仍可能完全失效。我们提出了一个三阶段框架，使这类策略在涵盖快速运动、动态变化的摩擦接触以及受几何约束的手指步态（finger gaiting）的十项转笔任务中，从零成功率提升至可靠执行。该框架利用真实世界经验同时改进训练所用的仿真器与实际部署的控制器。离线人工引导与粗粒度物理引导的分析确定了针对性的修正方向，我们通过物理试验对这些修正进行优化，从而取得初步成功。由此得到的轨迹支持学习一种采用共享逐接触（per-contact）神经补偿的混合仿真器，减少接触模型失配，并支持在仿真中进行策略精修。精修后的控制器提供了更强的高频反馈基础，同时其滚动轨迹（rollouts）定义了一种结构化的动作表征，用于通过真实世界强化学习学习协同的残差序列。这使得无需进一步精修动力学模型即可直接进行真实世界优化。在两种手部本体上的六项动态任务和四项较慢任务中，每项任务进行 50 次试验，平均成功率从 0% 提升至 98%（所有任务 $\geq 90\%$，九项 $\geq 96\%$，六项达到 100%）。在选定任务上持续旋转时间超过 20 分钟，而在转笔之外的拓展任务中超过 30 分钟（$268\pi$ 弧度）。选定的策略能够零样本部分泛化到新物体；额外增加 250–500 次真实世界滚动轨迹后，七个变体的成功率达到 96–100%，第八个变体可实现 16 分钟以上的连续旋转。这些结果指明了一条切实可行的 Sim-to-Real 路径，使具有挑战性、动态且接触敏感的灵巧技能能够从直接迁移时的零成功率走向真实世界中的可靠执行。</p>
+<details class="annotation" id="note-vocabulary">
+  <summary><span class="annotation-label">术语</span><span>策略、模型、轨迹各指什么？</span></summary>
+  <p><strong>策略</strong>回答“手现在该怎么动”。例如根据手指当前弯曲的程度，决定下一步把中指抬高一点。<strong>动力学模型</strong>回答“这么动会发生什么”。例如抬起中指后，笔会继续转，还是失去支撑掉下来？</p>
+  <p>让策略实际试一次，把沿途的观测和动作等按时间记下来，就得到一条<strong>轨迹（rollout）</strong>。即使半途掉笔，这次尝试也能留下轨迹。Sim-to-Real 就是把在模拟环境里学到的本领搬到真机上。</p>
+</details>
+<details class="annotation" id="note-score">
+  <summary><span class="annotation-label">读数字</span><span>98% 是怎样算出来的？</span></summary>
+  <p>十项任务各测 50 次，共 500 次。按各项报告的成功次数相加，得到 490 次成功。每项的试验数相等，所以用 490 ÷ 500 和先算各项成功率再取平均，结果都是 98%。</p>
+  <p>把最难的一项单独拿出来看，Pass-H-NR 成功了 45 次，失败了 5 次。平均数会掩盖这种差别。换成没练过的笔，或要求连续转很久，还要看<a href="#sec-11">换物体实验</a>和<a href="#sec-6">连续运行实验</a>。</p>
+</details>
 <div class="paper-card">
   <div class="paper-meta-grid">
     <div><span class="meta-label">作者</span>Xueyi Liu、Haozhe Cui、Xizhe Feng、He Wang、Li Yi（弋力）</div>
@@ -155,10 +207,32 @@
 <h2 id="sec-3">引言<a class="anchor-link" href="#sec-3" aria-label="链接到此节">#</a></h2>
 <p><img src="./assets/images/teaserfig_wspace_v2_cmp.jpg" alt="论文配图"></p>
 <p><strong>图 1：</strong> 多样的转笔技能。（A）拇指环绕（Thumb-Around）（$2.4\pi$–$3.1\pi$ rad/s；左图）及其一个变体（右图）。（B）Sonic (down)（$1.5\pi$–$2.6\pi$ rad/s）。（C–F）具有不同初始笔姿与循环反转行为的 Pass（传递）变体（$1.48\pi$–$2.5\pi$ rad/s）。（E-ii）在中指指甲尖上的半圈旋转。（G–I）三种具有不同手掌朝向和旋转方向的 Triangle Pass（三角传递）变体。（J）在 LEAP 手上的验证。（K）转笔之外的拓展：四指传递（Four-Finger-Pass）。</p>
+<details class="annotation" id="note-fig1">
+  <summary><span class="annotation-label">读图 1</span><span>先盯住笔两边的手指，再看笔尖走了多远</span></summary>
+  <p>把两根相邻手指之间的空隙叫作“指槽”。看 C–F 时，沿着同一组画面找出原来夹笔的两根手指，观察哪根先让开、哪根随后接上。这样轮流改变支撑点，就叫<strong>手指步态</strong>。</p>
+  <p>再看 A，笔有一段时间绕着拇指运动，手指必须赶到合适的位置接笔。G–I 的动作慢一些，可以逐步换手指支撑。快动作考验接取时机，慢动作也要防止笔一点点滑走。</p>
+</details>
 <p>富接触（contact-rich）的灵巧操作需要细粒度的手指控制和精确的接触调整，以便在将物体保持在手中的同时使其按预期运动。手指必须精确地触发物体运动、调节动量，并在避免非预期碰撞和满足几何约束的前提下释放与重新建立接触。由于 Sim-to-Real 建模差距的存在，将这类任务的策略从仿真迁移到真实机器人仍然充满挑战 Wang et al. (2025), Liu et al. (2025), Chen et al. (2023), Handa et al. (2024), Feng et al. (2026), Hu et al. (2023), Singh et al. (2025)。快速驱动与精确时序的手指步态会放大接触和执行器动力学失配的影响 Wang et al. (2025), Liu et al. (2025), Fey et al. (2025)：微小的力或时序误差就可能使仿真中成功的行为变成手指卡滞或物体掉落。除了初次成功之外，可靠执行还必须容忍不同试验间手–物构型、接触交互和执行器响应的变化。对于周期性技能，更高的可靠性还能使系统在误差不断累积的情况下实现稳定的多轮次（multi-episode）连续执行。</p>
+<details class="annotation" id="note-case">
+  <summary><span class="annotation-label">失败复盘</span><span>中指挡路和指尖松脱，为什么要分开修？</span></summary>
+  <p>在竖直起笔、途中反转的 Pass-V-R 任务里，笔要从无名指与小指之间转入中指与无名指之间。第一次交接时，中指提前落下，正好挡住笔。研究者在回放中调整中指位置，再让算法试出合适的动作幅度和时机，这一关就能通过。</p>
+  <p>接近结束时，笔却从食指与中指之间掉了下来。此时再给笔让路只会更容易掉。研究者改为同时加强两处接触，让笔既能被托住，又能继续转。<strong>同样是没转完，前一次要腾出空间，后一次要补足支撑。</strong></p>
+  <p>这两个片段来自<a href="https://arxiv.org/html/2611.41908v2#S3.SSx2.SSS0.Px1">原文补充材料 S3 的 Pass-V-R 案例 ↗</a>。可以对照<a href="#note-search">第一阶段的搜索方法</a>，看人和算法各做了什么。</p>
+  <p><a href="#note-stages">下一步，读懂图 3 的三个阶段 →</a></p>
+</details>
 <p>机器人转笔将这些需求汇聚于一个紧凑却极具挑战性的测试平台。围绕这一目标，已有研究探索了仿真–现实联合训练 Wang et al. (2025)、轨迹跟踪 Wu et al. (2026), Li et al. (2026a)，以及在真实世界直接优化运动基元或基于模型的控制 Yao et al. (2025), Nakatani and Yamakawa (2023), Ishihara et al. (2006)。尽管取得了进展，这些方法仍面临以下一项或多项限制：转速较低、对真实世界可靠性的验证有限、依赖定制硬件，或动作风格受限。不同的转笔风格需要快速旋转、滑动接触、释放与捕捉以及受几何约束的手指步态的多样组合，使得可靠执行成为一个极具挑战性的控制问题。对周期性变体的多轮次连续执行进一步考验了策略对累积误差的鲁棒性。本文研究了两种手部本体上的十项转笔任务，其中九项在 SharpaWave 手（Sharpa，新加坡）上完成，一项在 LEAP 手 Shaw et al. (2023) 上完成：包括六项动态动作和四项需要精细手指步态的较慢任务（图 1）。这些任务共同提供了对多样 Sim-to-Real 挑战的系统性覆盖（图 2）。文中的“笔”是尺寸适合机器人操作的细长物体，包括棱柱体，以及半径为 $0.54$–$0.7\,\mathrm{cm}$ 的圆柱体或胶囊体，其在 Sharpa 手上的物体与手掌宽度之比与人类转笔时相当。在我们的评估中，直接迁移的策略在所有任务上的成功次数均为零。我们的核心目标是将这些不成功的策略转化为跨试验可重复、且在任务允许时能够持续执行的技能。</p>
 <p>现有方法为实现这一目标提供了两条互补的路径：改进用于策略训练的动力学模型，以及通过真实世界交互直接改进控制。系统辨识通过标定仿真器参数 An et al. (1985), Mayeda et al. (1988), Lee et al. (2023), Sobanbabu et al. (2025), Allevato et al. (2019)（包括通过学习状态–动作依赖的映射 Jiang et al. (2021)）来支持策略精修。域随机化通过拓宽训练时的动力学分布来提升鲁棒性 Loquercio et al. (2019), Peng et al. (2018), Tan et al. (2018), Yu et al. (2019), Mozifian et al. (2020), Siekmann et al. (2021), Jakobi et al. (1995)。神经动力学模型能够学习解析公式可能遗漏的效应 Hwangbo et al. (2019), He et al. (2025), Fey et al. (2025), Shi et al. (2024), Liu et al. (2025)。除了准确建模局部接触动力学之外，学习到的模型还应能泛化到策略更新所引入的新行为。逐关节（joint-wise）建模有助于泛化 Liu et al. (2025)，但它通过关节响应间接捕捉接触动力学。解析–神经混合模型将解析仿真组件与学习到的接触表征、力增强或机器人动力学模型相结合 Heiden et al. (2021), Xu et al. (2025), Pfrommer et al. (2020), Ataei et al. (2026)。这种物理归纳偏置可以支持泛化，但要实现有效的策略精修，如何在模型表达力与泛化能力之间取得平衡，取决于学习的内容及其粒度。迭代式的数据收集与模型更新可以扩大覆盖范围 Shi et al. (2024), Liu et al. (2025), Farchy et al. (2013)，但可能需要大量的真实世界数据。基于学习动力学方法的核心挑战，并非简单地拟合已记录的轨迹，而是在有限的真实世界数据下学习到精确且可泛化的动力学，以支持有效的策略改进。</p>
+<details class="annotation" id="note-transfer">
+  <summary><span class="annotation-label">术语</span><span>把仿真调准和让策略多练几种情况，有何区别？</span></summary>
+  <p>以笔表面的摩擦为例。<strong>系统辨识</strong>会拿真实滑动记录和仿真对照，找一组能复现这些记录的参数。<strong>域随机化</strong>会让模拟中的笔时而更滑、时而更涩，让策略练习应对变化。</p>
+  <p>如果模型一直低估指尖刚碰到笔时的滑动，策略就可能学会过早松手。本文让神经网络根据每次接触的具体情况修正仿真。物理公式仍负责把多根手指的作用合起来算，这种预先给模型的结构就是一种“归纳偏置”。</p>
+</details>
 <p>直接真实世界强化学习（RL）通过与物理系统的交互来改进策略，这使得高效探索成为核心挑战。人类示范和干预可以引导学习 Luo et al. (2025), Han et al. (2026), Jiang et al. (2024)，但本体差异和有限的反馈使精确时序、力敏感的修正变得复杂 Wang et al. (2025), Yin et al. (2025a), Li et al. (2026a)。控制器引导提供先验轨迹和在线辅助 Küçüktabak et al. (2026)，然而缺乏协同的关节探索仍可能破坏关键接触。基于模型的微调可以将仿真训练的价值函数与从真实世界数据学习的动力学模型相结合，以引导短时域（short-horizon）探索 Yin et al. (2025b)，但这依赖于可靠的局部预测和有效的价值迁移。生成式策略和潜动作空间（latent action space）通过学习到的表征生成动作，从而支持协同探索，通常利用动作分块（action chunking）构建时间结构，或利用潜空间压缩实现高效探索 Wagenmaker et al. (2025), Yang et al. (2026a), Zhou et al. (2020), Allshire et al. (2021), Yu et al. (2026), Zhu et al. (2026)。对于高要求任务，有两个设计选择至关重要：开环的动作块执行会降低反馈响应速度，而动作压缩与重建误差则可能损害细粒度控制并限制修正性探索。在预训练策略的动作上叠加逐步残差支持细粒度修正 Su et al. (2026), Ankile et al. (2025)，但缺乏显式时空动作先验的探索可能会破坏关键接触并限制策略改进。关键挑战在于：无需通过固定的学习表征生成完整动作，在保持反馈响应速度和精确指令的同时，实现样本高效的协同策略改进。此外，有效的微调通常从一个已经具备一定能力的策略出发 Lei et al. (2026), Yu et al. (2026), Sun and Song (2026), Zhu et al. (2026)。当直接迁移得到的成功率为零时，动力学学习和直接策略学习都面临艰难的起点。失败的滚动轨迹可能永远无法到达后续的任务阶段转换，限制了动力学学习可用的高信息量数据，而物理探索又必须在已有成功行为可供借鉴之前，自行发现协同的修正动作。</p>
+<details class="annotation" id="note-learning">
+  <summary><span class="annotation-label">术语</span><span>为什么多收集一些失败记录还不够？</span></summary>
+  <p>强化学习（RL）让机器人多次尝试，根据得分调整策略，让今后更容易拿到高分。尝试和当前做法略有不同的动作，叫作<strong>探索</strong>。</p>
+  <p>假如每次都在第一次交接时掉笔，收集一千次也没有记录过最后该怎样接笔。仿真器缺少后半程的接触数据，策略也很难试到能完成整套动作的改法。这解释了为什么研究者要先设法打通一个完整循环。</p>
+</details>
 <p>我们提出了一个基于引导式模型到策略精修（guided model-to-policy refinement）的统一 Sim-to-Real 框架，包含三个紧密耦合的阶段，在合理的交互预算内同时改进仿真器与控制器（图 3）。首先，人工引导的修正优化建立成功的执行，并收集涵盖关键任务转换的轨迹，从而支持混合仿真器的学习以及随后在仿真中的策略精修。如果没有这一修正阶段，直接进行策略迁移通常会产生失败的滚动轨迹，难以为精修提供有效支持（图 3(B)）。有了这些高信息量的轨迹，基于模型的精修能够提升性能，但其收益会随时间递减，这可能是因为有限的真实世界数据限制了对精确且可泛化的接触动力学的学习。为克服这一局限，我们转向无模型的真实世界 RL，通过结构化的残差修正在保留快速反馈和细粒度指令的同时直接提升可靠性。尽管收益会递减，基于模型的精修仍然是一个有价值的中间阶段：与第一阶段策略相比，它为真实世界 RL 提供了更强的初始化，降低了探索成本并改善了最终性能。即便使用超过两倍的真实世界数据，省略这一阶段所得到的可靠性仍低于完整框架。我们将整个系统命名为 RoboPSer，得名于转笔爱好者社区对转笔者（pen spinner）的简称“PSer”。</p>
 <p>为实现初步成功，我们将离线人工引导与动力学上精确的执行分离开来。我们的核心思想是在物理保真度和修正粒度两个维度上进行由粗到精（coarse-to-fine）的修正优化。人类检查记录的轨迹以识别失败原因，并在需要时指定期望的物体位姿。人工引导的运动学修正将直观的刚体位姿编辑转化为候选关节和运动方向，以消除阻碍性接触或建立新的接触。粗物理引导的接触修正利用粗粒度接触模型下的推理，提出可能驱动物体向指定位姿运动的接触操作以及相应的关节和方向。这些提案为低维修正基元定义了紧凑的搜索空间，我们通过协方差矩阵自适应进化策略（CMA-ES）在真实世界试验中优化其参数 Hansen and Ostermeier (2001)。由此，真实世界物理决定了粗粒度推理无法提供的精确时序和力敏感调整。最后，我们将得到的修正蒸馏到一个以观测为条件的策略中，该策略用于调节基础控制器。</p>
 <p>在基于模型的精修中，我们学习局部接触修正，同时保留仿真器的解析物理循环。核心挑战是在有限的真实世界数据下平衡表达力与泛化能力。我们的关键设计选择是在 MuJoCo Warp Google DeepMind and NVIDIA (2025) 中嵌入一个共享的逐接触神经补偿器，MuJoCo Warp 通过凸软约束对接触进行建模。该补偿器利用局部接触特征，在耦合求解之前调节这些约束的关键参数——参考加速度和约束正则化。这不仅保留了分析求解器及其可行性约束，还实现了富有表达力的修正，而共享的参数和局部输入则促进了跨接触事件的泛化。我们进一步在仿真器的动作接口处使用逐关节动作增量（delta-action）模型，以补偿残余的接触模型误差和其他仿真器误差 Liu et al. (2025), Farchy et al. (2013), He et al. (2025), Fey et al. (2025), Hanna and Stone (2017), Karnan et al. (2020)。这些修正共同支持在混合仿真器中进一步进行策略精修。</p>
@@ -174,52 +248,122 @@
 <h2 id="sec-4">结果<a class="anchor-link" href="#sec-4" aria-label="链接到此节">#</a></h2>
 <p><img src="./assets/images/rollout_w_performance_v6_cmp.jpg" alt="论文配图"></p>
 <p><strong>图 2：</strong> Sim-to-Real 挑战与十项转笔任务的真机评估。（A）各列表示任务；各行展示八个挑战子类别，归为四个以颜色区分的类别，其定义见矩阵下方。（B）子图（i）–（x）展示各项任务的 rollout（采样轨迹）快照。（C）各项任务在各阶段的性能。（D）各项任务与基线方法的对比。成功率通过在每项任务上进行 50 次评估试验测得。一个循环（episode）定义为一次完整的指槽轮转并回到起始指槽（Pass）、旋转 $2\pi$（Triangle Pass 和 Four-Finger-Pass），或一次完整的转笔动作（Thumb-Around 和 Sonic (down)）。旋转量（以循环数计）在各次评估试验上以均值 $\pm$ 总体标准差（SD）汇总（每项任务 5–50 次试验；补充材料第 S2 节）；误差棒和阴影带表示 SD。</p>
+<details class="annotation" id="note-fig2">
+  <summary><span class="annotation-label">读图 2</span><span>同一列从上往下读，成功一次和连续转动分开看</span></summary>
+  <p>先在 A 里选一项任务，看它遇到哪些困难。沿同一列看 B 的动作，再到 C 比较训练阶段，到 D 比较其他方法。注意纵轴的单位，百分比衡量单次能否完成，循环数衡量掉笔或停转前能走多远。</p>
+  <p>例如 Pass-V-R 的单循环测试是 50 次全成功，另外 20 次连续试验平均完成 4.025 个循环。两组数据可以同时成立，因为第二圈开始时，笔可能已经偏离最初的位置。图里的 SD 是标准差，表示各次结果的分散程度。</p>
+</details>
 <p>我们评估了十项手内转笔任务——六项转速为 $1.48\pi$ – $3.1\pi\,\mathrm{rad/s}$ 的动态任务和四项较慢的任务——涵盖物体快速运动、摩擦接触模式转变、几何约束下精确的手指步态（finger gaiting）控制，以及不同重力矩和支撑条件下的平衡，此外还包括一块大尺寸平板的旋转（图 1 至图 3；视频 S1）。在部署时，所有策略均仅利用手部本体感受（proprioception），而不使用触觉传感或外部物体状态观测（Qi et al. (2022), Liu et al. (2025), Wang et al. (2025)）。</p>
 <p>即使经过校准，直接迁移在每一项任务上都失败。我们辨识了有效执行器参数以及动作/观测延迟，学习了空手动作补偿器，并通过对真机指令的开环重放辨识每项任务的接触参数。在该经校准的仿真器中训练的策略，无论仅使用本体感受还是结合物体状态历史，在每项任务上都取得 0/50 的成功率；Isaac Lab 训练的策略在所测试的两项任务上也是如此。该补偿器将空手关节误差降低了 $17.4\%$，但在 20 次 Pass-V-R 手–物重放中，它几乎不改变关节误差（$0.8\%$），也不能改善物体姿态跟踪，这促使我们在基于模型的细化阶段引入显式的接触建模。同期那些能够从仿真迁移到真机的转笔系统（Wu et al. (2026), Li et al. (2026a)），在其公开展示中采用了容错性更高的接触条件，例如佩戴手套，或用胶带大面积包裹指尖以及指尖下方的手指连杆。详见补充材料第 S2 和第 S3 节。</p>
+<details class="annotation" id="note-sensing">
+  <summary><span class="annotation-label">实验设计</span><span>没有摄像头告诉策略笔在哪儿，它怎么纠偏？</span></summary>
+  <p>试着闭眼弯曲食指，你大致知道指头弯到了哪里。机器人也能读到自身关节的状态，这就是<strong>本体感受</strong>。笔顶住手指时，实际的关节运动可能偏离原来的预期，策略能据此改变下一步指令。它并不能因此直接、完整地知道笔的姿态。</p>
+  <p>训练时，外部动作捕捉系统可以记录笔的运动，帮助判断得分和何时结束。绕拇指任务还用到人工给出的成败标签。训练中用来评分的信息，执行时可以不输入策略。见<a href="https://arxiv.org/html/2611.41908v2#S2.SSx1.SSS0.Px1">补充材料 S2 的硬件与传感说明 ↗</a>。</p>
+</details>
 <p>我们从两个方面衡量可靠性。<strong>单循环成功率</strong>是从策略预期工作范围内的初始状态出发的成功试验比例；由于这些状态在视觉上难以察觉的细微差异会改变接触位置和接触力，对同一确定性策略进行重复试验检验的是其可复现性（补充材料第 S3 节）。<strong>平均循环数</strong>是以任务特定循环为单位的总旋转量除以试验次数，衡量的是尽管误差不断累积仍能持续执行的能力。RoboPSer 在每项任务上都取得了至少 90% 的成功率（平均 98%），并能维持多循环连续旋转，其中包括一次超过 30 分钟（$268\pi$ 弧度）的不间断运行。视频 S2–S12 展示了所有单循环评估试验以及连续运行过程。我们进一步评估了零样本（zero-shot）泛化、适应能力以及对人为干扰的鲁棒性（图 4，视频 S13–S15），并对每个阶段和关键设计进行了消融实验（图 5 至图 7）。</p>
 <p><img src="./assets/images/overview_stages_v12_cmp.jpg" alt="论文配图"></p>
 <p><strong>图 3：</strong> 框架概览与跨阶段相互依赖关系。（A）引导式模型到策略细化（guided model-to-policy refinement）概览，从初始成功到高可靠性。S1–S3 分别表示校正优化、基于模型的细化和无模型真机 RL。（B）平均成功率与每项任务策略细化 rollout 次数的关系。S1+S2+S3 曲线包含其 S1 和 S1+S2 检查点（0 和 400 次 rollout）。（C）各设置下的成功率、人力投入和硬件实验时间。顶部横轴给出 S1 之后采集的总 rollout 次数，对于包含 S3 的设置，其中包括 200 次表征学习 rollout。rollout 计数不包括 S1 优化试验和纠正策略数据采集。人力投入涵盖 rollout 采集与复位，对于包含 S1 的设置，还包括校正优化以及完整的纠正策略数据采集预算；硬件时间还包括冷却时间。时间估计值为不含计算时间的近似上界（补充材料第 S2 节）。成功率在每项任务上通过 50 次试验评估；各数值为跨任务平均值。</p>
+<details class="annotation" id="note-stages">
+  <summary><span class="annotation-label">读图 3</span><span>从 0% 到 98%，每一步给下一步留下了什么？</span></summary>
+  <p><strong>S1 · 先完成一次。</strong> 人从回放里找出挡路或松脱的手指，算法在真机上试时机和力度。平均成功率升到 22.6%。最有用的收获是终于记录到了后半程的接触变化。</p>
+  <p><strong>S2 · 用记录改进仿真。</strong> 让模拟中的笔尽量像真笔一样滑动和转动，再把控制手指的策略放回去练。图 B 中，经过 400 次精修采样，平均成功率达到 51.8%。</p>
+  <p><strong>S3 · 在真机上微调。</strong> 保留每一步都能反馈的控制器，只学习一串配合它的小修正。完整流程在图 B 的 2,400 次采样处达到 98%。比较成本时还要算上<a href="#note-budget">横轴以外的工作</a>。</p>
+  <p><a href="#note-feedback">下一步，用公式（4）算一遍手指指令 →</a></p>
+</details>
 <h3 id="sec-5">动态转笔<a class="anchor-link" href="#sec-5" aria-label="链接到此节">#</a></h3>
 <p>来自人类转笔三大动作族——Thumb-Around（绕拇指旋转）、Sonic（音速转笔）和 Pass（指间传递）——的六项动态任务，要求非定制、全驱动的灵巧手具备快速运动能力、精确计时的手指步态控制，以及在摩擦接触和接触模式不断变化情况下的控制能力。在每项任务超过 50 次试验中，我们的方法将成功率从直接迁移时的 0% 提升至 90–100%，其中五项任务达到至少 96%（视频 S2–S7）。</p>
 <p><strong>Thumb-Around 动作风格。</strong> 笔通过滑动接触和空中旋转绕拇指转动，其间没有起稳定作用的捏持抓握，因而需要受控的抛出和精确计时的接取。我们的方法在 $2.4\pi$ – $3.1\pi\,\mathrm{rad/s}$ 下取得了 98% 的成功率（49/50 次试验）。一种 Thumb-Point-Around 变体（图 1（A，右））因其剧烈动作会导致硬件失稳而中止研究。</p>
+<details class="annotation" id="note-speed">
+  <summary><span class="annotation-label">换算</span><span>每秒 2.4π 弧度有多快？</span></summary>
+  <p>一整圈对应 2π 弧度。用 2.4π 除以 2π，得到每秒相当于走过 1.2 圈的角度。照同样的算法，3.1π 对应每秒约 1.55 圈的角度。</p>
+  <p>测量时，研究者从笔的中心向一端画一根想象中的箭头，逐帧累加箭头方向的变化。来回摆动也会累积角度，笔杆沿自身长轴自转则不计入。因此不能仅凭角速度推算每秒能成功做几次花式。见<a href="https://arxiv.org/html/2611.41908v2#S2.SSx1.SSSx2.Px3">原文式 S23 ↗</a>。</p>
+</details>
 <p><strong>Sonic 动作风格。</strong> Sonic (down) 将连续两次指槽转移与笔轴的锥面扫掠耦合在一起，需要精确的力度调节，并及时脱离接触和重新建立接触。我们的方法在 $1.5\pi$ – $2.6\pi\,\mathrm{rad/s}$ 下取得了 100% 的成功率（50/50 次试验）；在两次转移之间包含更多 Charge 式旋转的变体也取得了同样的成功率。</p>
 <p><strong>Pass 动作族。</strong> 四种 Pass 变体结合了方向反转、手背侧指槽转移和重力补偿。命名表示笔的初始朝向（V：竖直；H：水平）和循环内是否反转（R：反转；NR：不反转）。Pass-V-R 在每个循环中都包含反复的指槽转移和一次反转，在 $2\pi$ – $2.5\pi\,\mathrm{rad/s}$ 下达到 100% 成功率，在 20 次连续旋转试验中平均完成 4.025 个循环（最高 10.5 个）。Pass-V-NR 在不反转的情况下经手背侧返回初始指槽，这使接触维持更加困难；其在 $1.5\pi$ – $1.76\pi\,\mathrm{rad/s}$ 下达到 100% 的成功率（最多 4 个循环）。Pass-H-NR 还必须防止转移过程中由重力引起的倾斜，在 $1.48\pi$ – $1.54\pi\,\mathrm{rad/s}$ 下达到 90% 的成功率（最多 2 个循环）；而 Pass-H-R 在整个循环中一边反转方向一边防止倾斜，在 $1.875\pi$ – $2\pi\,\mathrm{rad/s}$ 下达到 96% 的成功率（最多 3 个循环）。</p>
 <p><strong>涌现的接触转换。</strong> 真机训练还发现了替代的接触转换方式：在 Pass-H-NR 中，笔在进入目标指槽之前会绕着中指指甲旋转约 $180^{\circ}$（图 1（E-ii））。</p>
+<details class="annotation" id="note-names">
+  <summary><span class="annotation-label">动作辨认</span><span>怎样读懂 Pass-H-NR 里的字母？</span></summary>
+  <p>先读起笔方向，H 是水平，V 是竖直。再读传递途中是否掉头，R 表示反转，NR 表示不反转。因此 Pass-H-NR 要从水平开始，一路传下去，再经手背侧绕回来。笔回到起始指槽才算完成一个循环。</p>
+  <p>试着只改一个条件看结果。保持水平起笔，反转时是 48/50，不反转时是 45/50。这个对比能描述两项任务的表现，但单凭这三次的差距，还不能断定反转对所有握法都有帮助。</p>
+</details>
 <h3 id="sec-6">精细手指步态下的笔旋转<a class="anchor-link" href="#sec-6" aria-label="链接到此节">#</a></h3>
 <p>三种较慢的 Triangle Pass（三角传递）变体需要在不同的重力、几何和接触约束下进行精确的手指步态控制。面向原始仿人动态风格的策略即使在仿真中也会在转完三分之一圈之前失败，这促使我们提出较慢的变体，通过受控的指尖抓握与重新抓握来防止物体掉落、轴向漂移和阻碍性接触。我们的方法将完整循环成功率从直接迁移时的 0% 提升至全部三种变体上的 100%（每种变体均为 50/50 次试验；一个循环约为 $2\pi$ 弧度）。由于单次连续运行耗时较长，且持续 20–30 分钟后执行器会发热，每项任务的连续运行试验次数限制为五次（视频 S8–S10）。</p>
 <p><strong>Triangle Pass (palm-up)（掌心向上）。</strong> 手指必须在支撑物体抵抗重力的同时使其旋转，保持其高度，并调节摩擦力以防止轴向漂移。该策略在五次评估试验中平均维持 39.9 个循环。在另一次单独的演示中，连续旋转达到了 91 个循环。</p>
 <p><strong>Triangle Pass (palm-down)（掌心向下）。</strong> 手指必须提供向上的摩擦力以防止物体掉落，同时又不能使物体朝掌心方向移动而阻碍旋转。该策略平均维持 40.1 个循环（最高 77 个）。</p>
 <p><strong>Triangle Pass (palm-down, reversed)（掌心向下、反向旋转）。</strong> 反向旋转需要一次动态转移：拇指收回以避免碰撞，同时其余手指支撑并带动物体旋转，随后再精确地重新建立接触。该策略平均维持 10.7 个循环（最高 29 个）。</p>
+<details class="annotation" id="note-gravity">
+  <summary><span class="annotation-label">动作辨认</span><span>手掌翻过来，为什么不能把原动作也翻过来？</span></summary>
+  <p>掌心向上时，笔能靠下方的手指托住。手翻过来，重力仍指向地面，手指就要靠摩擦把笔留在原处。捏得太松会滑落，太紧又可能卡住转动。反向旋转时，拇指还要暂时撤开，其他手指得及时接力。</p>
+  <p>看数据时也要区分平均和演示。掌心向上的五次连续测试平均为 39.9 圈，91 圈来自另一次演示。若想估计通常能转多久，应先看前一个数，再留意样本只有五次。</p>
+</details>
 <h3 id="sec-7">在 LEAP 手上的验证<a class="anchor-link" href="#sec-7" aria-label="链接到此节">#</a></h3>
 <p>我们通过为 Four-Finger-Pass（四指传递）训练 LEAP 专用策略来评估本框架在 LEAP Hand 上的适用性。该任务改编自 DexNDM（Liu et al. (2025)），要求四指协调地转移宽 $3\,\mathrm{cm}$、长 $16\,\mathrm{cm}$ 的物体。我们的方法将完整循环成功率从直接迁移时的 0% 提升至 96%（48/50 次试验），并可连续维持最多两个循环（视频 S11）。我们没有评估动态任务，因为这些任务依赖手背侧手指接触，而 LEAP 的舵机恰好位于这些部位。</p>
+<details class="annotation" id="note-leap">
+  <summary><span class="annotation-label">实验范围</span><span>换一只机械手，能直接用原来的策略吗？</span></summary>
+  <p>这里复用的是训练流程。两种手的关节结构和能接触笔的表面不同，研究者专门为 LEAP 手训练了四指传递策略，得到 48/50。手背侧的舵机还限制了能测试的动作。十项主任务中九项用 Sharpa，一项用 LEAP，不能据此推断两只手都做过全部十项。</p>
+</details>
 <h3 id="sec-8">超越转笔<a class="anchor-link" href="#sec-8" aria-label="链接到此节">#</a></h3>
 <p>在 Sharpa 灵巧手上，Four-Finger-Pass 旋转一块 $15\times 10\times 2\,\mathrm{cm}$ 的平板，其中包括一个快速手指步态调整阶段，可将平板重新定向约 $90^{\circ}$。直接迁移失败（完整循环成功率为 0%）。我们的策略在一次持续超过 30 分钟的不间断运行中完成了全部 50 个受评循环；该次运行共连续完成了 134 个循环（$268\pi$ 弧度），全程无需人工干预或复位（视频 S12）。</p>
+<details class="annotation" id="note-board">
+  <summary><span class="annotation-label">读数字</span><span>134 圈和 50 个受评循环是什么关系？</span></summary>
+  <p>268π 弧度除以一圈的 2π，正好是 134 圈。文中接受评分的 50 个循环来自这段不中断的运行。它说明一次启动后可以一直转很久。若想知道重新摆放平板后还能否每次都顺利起转，就要另做多次独立启动的测试。平板属于拓展实验，不计入开头的十项平均值。</p>
+</details>
 <h3 id="sec-9">样本效率<a class="anchor-link" href="#sec-9" aria-label="链接到此节">#</a></h3>
 <p>图 3（B、C）在不同的策略细化预算下将完整框架与仅 S2、S1+S2 和 S1+S3 进行了比较。预算上限设为每项任务 4,400 次 rollout，以限制硬件磨损和动力学漂移；我们将 S1+S3 扩展到 6,400 次，以测试更多交互能否弥补差距。包含 S3 的设置还会额外采集 200 次用于表征学习的 rollout。</p>
 <p>当每项任务使用 400 次 rollout 时，仅 S2 的平均成功率仍保持在 0%，而在 S1 之后进行 S2 则将成功率从 22.6% 提高到 51.8%，这表明 S1 的成功轨迹覆盖了动力学学习所需的任务转换过程。进一步的基于模型的细化带来的收益逐渐递减（在 2,400 和 4,400 次 rollout 时分别为 60.0% 和 65.8%）。</p>
 <p>在 2,400 次 rollout 时，完整框架达到 98% 的平均成功率，而 S1+S3 仅为 50.4%；S1+S3 在 4,400 和 6,400 次 rollout 时也仅分别达到 92.6% 和 93.2%。这可能是因为其起始策略较弱，所需的纠正幅度更大，或与残差参数化方式所能直接提供的纠正存在性质上的差异。因此，在真机 RL 之前进行基于模型的细化，能够以更低的预估人力投入和硬件时间获得更高的成功率（图 3（C）；补充材料第 S2 节）。</p>
+<details class="annotation" id="note-budget">
+  <summary><span class="annotation-label">实验设计</span><span>2,400 次是全部真机成本吗？</span></summary>
+  <p>图 3B 的横轴只数策略精修用的轨迹。完整流程的 2,400 次里，前 400 次用于 S2，接着 2,000 次用于 S3。另有 200 次用于学习动作表征，所以图 3C 顶部对应的是 2,600 次。S1 的搜索和校正策略数据采集另计，复位、冷却也占时间。见<a href="https://arxiv.org/html/2611.41908v2#S2.SSx1.SSSx2.Px5">原文的工时估算 ↗</a>。</p>
+  <p>要看 S2 值不值得做，可以在 2,400 次处沿竖线比较。保留 S2 时平均成功率为 98%，跳过 S2 时为 50.4%，相差 <strong>47.6 个百分点</strong>。两种方案都做了 S3，起步时的控制能力却不同。这里的“样本效率”指用同样多的真机尝试能学到什么程度。</p>
+</details>
 <h3 id="sec-10">与基线方法的比较<a class="anchor-link" href="#sec-10" aria-label="链接到此节">#</a></h3>
 <p>图 2（D）将 RoboPSer 与 NDM（一种遵循 DexNDM 的逐关节动力学细化方法；Liu et al. (2025)）以及四种真机 RL 基线方法进行了比较：潜变量残差 TD3（Latent-Residual TD3，LR-TD3；Zhu et al. (2026)）、基策略引导的软行动者-评论家（Base-Policy-Guided Soft Actor-Critic，BPG-SAC；Küçüktabak et al. (2026)）、SERNF（Yang et al. (2026a)）和 RFS（Su et al. (2026)）。NDM 从我们的第一阶段策略出发，RL 基线方法从我们的第二阶段策略出发，仿真预训练和硬件 rollout 预算均保持一致。BPG-SAC 和 RFS 还额外接受了仅基于仿真的保守调参。其余部分我们均遵循各原论文的设置。</p>
 <p>总体而言，所有五种基线方法的表现都不如我们的方法。NDM 在全部十项任务上的平均旋转量都低于我们的第二阶段策略；而且，仅采用 NDM 式的逐关节补偿在大多数任务上也不及接触补偿（图 6 中标注为 “w/ delta-action model”（带动作增量模型）的曲线）。两种基于动作块的方法所基于的分块策略弱于我们逐步的第二阶段控制器：LR-TD3 的参考流在真机上发生漂移，微调后的成功率最终停留在 0%；SERNF 在部分任务的动作块蒸馏过程中性能下降，微调后在几项动态任务上的表现也持续低于第二阶段控制器，这与图 7 所示的对动作分块和学习到的动作接口的敏感性一致。两种逐步的关节空间方法 BPG-SAC 和 RFS 尽管经过保守调参，在全部十项任务上仍低于第二阶段控制器，这表明缺乏协调的探索会破坏关键接触；此外，由于在我们的实验设置下人工接管无效，RFS 还必须通过策略探索来采集其离线数据（图 5）。详细设置见补充材料第 S2 节，各基线方法的单独分析见第 S3 节。</p>
+<details class="annotation" id="note-baseline">
+  <summary><span class="annotation-label">读对照</span><span>面对五个缩写，先问各组从哪一步出发</span></summary>
+  <p><strong>基线</strong>是用来比较的已有做法。NDM 从 S1 出发，主要看只按关节补偿能不能达到 S2 的效果。另外四种真机学习方法从 S2 出发，比较接下来怎样微调更有效。</p>
+  <p>读图 2D 时，可以先找同一个任务、同一个起点的两根柱子，再看纵轴衡量的是什么。即使一组的累计旋转量更高，也不能把它直接换算成成功率，更不能把这组实验的排名当成所有机器人任务的通用排名。</p>
+</details>
 <h3 id="sec-11">跨物体变体的泛化与适应<a class="anchor-link" href="#sec-11" aria-label="链接到此节">#</a></h3>
 <p><img src="./assets/images/few_shot_zero_shot_human_disturbances_xx_4-compressed.jpg" alt="论文配图"></p>
 <p><strong>图 4：</strong> 跨任务变体的泛化与适应。（A–F）适应于宽度减小（A）、半径增大（E）、新几何形状（B–D）或新材料（F）的物体，每个变体使用 250–500 次额外的真机 rollout。（G–O）对全新几何形状（G、H、I、J、K、L、O）、材料（G、H、I、J）、低摩擦（M）和质量增大（N；100 g，而真机训练所用物体为 10–20 g）的零样本泛化。（P–R）在频繁人为干扰下的持续多循环旋转。</p>
 <p>各面板对应任务：Triangle Pass (palm-up)（A、B、K、M、Q）；Triangle Pass (palm-down)（C、L、N、R）；Four-Finger-Pass (palm-down, LEAP)（D、O）；Pass-V-R（E、G、P）；Thumb-Around（F）；Pass-V-NR（H）；Pass-H-NR（I）；Pass-H-R（J）。</p>
 <p>在不做额外训练的情况下，我们测试了五项任务的策略在十种更换物体后的测试条件下的表现，每种条件进行 10–50 次试验（图 4（G–O），视频 S13）。有五种条件保持了至少 80% 的成功率，包括 Pass-V-R 在八棱柱上的表现（10/10）、Triangle Pass (palm-up) 在低摩擦物体上的表现（47/50），以及 Pass-V-R 在柔性热塑性聚氨酯（TPU）圆柱体上的表现（18/20）；其余五种条件则降至 50–70%（总体中位数为 75%）。在连续运行中，Pass-V-R 在更换后的物体上最多完成了连续五个循环。其他未进行重复试验评估的进一步演示还包括 L 形、C 形和 T 形物体、一块平板（Triangle Pass (palm-up)）以及一个 $100\,\mathrm{g}$ 的书本状物体。</p>
 <p>在更具挑战性的迁移设置中，直接泛化的成功率介于不足 10% 到约 50% 之间；每个变体通过 250–500 次额外的真机 rollout 进行适应后，六个变体的成功率提升至 100%，第七个达到 96%（图 4（A–F），视频 S14）。这些变体包括用于 Pass-V-R 的更宽（$1.6\,\mathrm{cm}$）的圆柱体、用于 Thumb-Around 的柔性 TPU 物体，以及用于 Four-Finger-Pass (palm-down, LEAP) 的椭圆柱体。在一块额外的 $15\times 2\times 5\,\mathrm{cm}$ 平板上，零样本迁移最多只能完成一个循环；而经过适应的 Triangle Pass (palm-down) 策略无需复位即可连续旋转超过 16 分钟（超过 45 个连续循环）。实验细节见补充材料第 S2 节。</p>
+<details class="annotation" id="note-generalize">
+  <summary><span class="annotation-label">读图 4</span><span>换一支更滑的笔，什么时候还能算零样本？</span></summary>
+  <p>如果拿已有策略直接试新笔，期间不更新策略，就是<strong>零样本泛化</strong>。例如掌心向上的三角传递换成低摩擦物体后，直接测试成功了 47/50。这里的“零”指没用新物体的数据再训练，测试本身仍然要做。</p>
+  <p>如果先拿新物体练 250–500 次，再测更新后的策略，考察的就是<strong>适应能力</strong>。图中 A–F 和 G–O 涉及的物体与任务并不完全相同，不能随意挑两幅图相减来估算训练收益。P–R 则看执行到一半被人干扰会怎样。</p>
+</details>
 <h3 id="sec-12">对人类干扰的鲁棒性<a class="anchor-link" href="#sec-12" aria-label="链接到此节">#</a></h3>
 <p>由人施加、大小未经测量的推力和拖拽力会扰动物体姿态和接触位置，这可能打断 Pass-V-R 中快速的接触转换，并使 Triangle Pass 各变体中的指尖支撑失稳（图 4（P–R），视频 S15）。在每次试验都施加干扰的情况下，闭环策略完成了所有试验：在 Triangle Pass (palm-up)（50/50）和 Triangle Pass (palm-down)（10/10）上各完成单循环，在 Pass-V-R 上完成连续两个循环（10/10）；在另外的持续运行测试中，干扰下最多可达到 3.5 个循环。对成功动作序列的开环重放完成率仅为 0–16%，这凸显了闭环响应的作用（补充材料第 S2 节）。</p>
+<details class="annotation" id="note-loop">
+  <summary><span class="annotation-label">反馈控制</span><span>为什么照着成功录像重放，反而容易失败？</span></summary>
+  <p>想象笔被人轻推了一下，偏离原来的位置。<strong>开环</strong>仍按上次成功时的时间表合拢手指，可能夹空。<strong>闭环</strong>每一步都重新读取关节状态，再决定怎么动，因而有机会跟着变化调整。</p>
+  <p>对照同一项掌心向上的测试，闭环完成了 50/50，开环重放为 8/50。这个比较显示反馈在这组干扰下很有用。推力和位移没有标定，所以还不能回答“最多能扛住多少牛顿”。见<a href="https://arxiv.org/html/2611.41908v2#S2.SSx9.SSSx2.Px3">原文表 S25 ↗</a>。</p>
+</details>
 <h3 id="sec-13">实现有效的人工引导校正优化<a class="anchor-link" href="#sec-13" aria-label="链接到此节">#</a></h3>
 <p><img src="./assets/images/stage1_new_abl_v2-compressed.jpg" alt="论文配图"></p>
 <p><strong>图 5：</strong> 人工引导的校正优化：比较与消融实验。（A）用于失败识别（i）、目标位姿指定（ii）和运动学纠正（iii）的离线查看器。（B）按方法和任务划分的最大归一化单循环进展；$1$ 表示完成。（C）在 Triangle Pass (palm-up)（i–iv）和 Pass-H-NR（v–vii）中首次失败时的恢复情况。全手接管会破坏指尖支撑（i）或抓握（v），或者因施力不精确而引起多余运动（vi）。部分接管未能在 $\sim 1\,\mathrm{s}$ 内重新定位食指（ii）或产生足够的力矩（iii）。经优化的纠正操作均取得成功（iv、vii）。</p>
 <p>我们将第一阶段方法与人工接管以及三种消融设置进行了比较（图 5）。</p>
 <p><strong>人工接管。</strong> 经过练习后，无论是全手接管还是手指掩码部分接管，在我们的实验设置下都无法实现有效恢复；针对每种失败情形，每位操作者最多尝试了 240 次，并在操作者判断进一步改进希望渺茫时提前终止（B、C；视频 S16）。全手接管常常破坏支撑接触；部分接管则面临困难，因为即使在较慢的旋转过程中，纠正也必须在短暂的干预窗口内做到时机精确、力度恰到好处，并与策略控制的手指协调相容。只有结合了接触引导候选方案与基元优化的完整方法才能成功完成每一项任务（B）。</p>
 <p><strong>搜索空间候选提议与基元优化。</strong> 采用固定的三角形关节偏移脉冲时，运动学候选方案推进了 Pass-V-R、Triangle Pass (palm-up) 和 Triangle Pass (palm-down) 三项任务上的单循环进度，而粗物理引导的接触候选方案在两种 Triangle Pass 变体上带来了进一步的提升，但两者都未能完整完成任何任务（B）。仅在运动学候选方案之上优化高斯基元，相比固定运动学脉冲并不能提高最大单循环进展，这表明运动学提议可能遗漏了必要的接触力调整。这些结果支持将接触引导的搜索空间与针对时机、幅度和时间结构的优化相结合。</p>
-<h3 id="sec-14">用于用于基于模型精修的混合仿真<a class="anchor-link" href="#sec-14" aria-label="链接到此节">#</a></h3>
+<details class="annotation" id="note-fig5">
+  <summary><span class="annotation-label">读图 5</span><span>进度条到了 0.8，等于成功率 80% 吗？</span></summary>
+  <p>图 B 记录的是<strong>最好一次走到了全程的哪一步</strong>。举例说，十次尝试里有一次走完八成，其余都更早停下，最高进度就是 0.8，但成功率仍为零。</p>
+  <p>这里的“消融”指把完整方法的一部分拿掉或换掉，再看表现。把脉冲形状固定，能检验只选对手指和方向够不够。保留优化却只按姿势选候选，则能检查是否遗漏了力度问题。图 C 里的支撑丢失解释了为什么单凭改手形可能不够。</p>
+</details>
+<h3 id="sec-14">用于基于模型精修的混合仿真<a class="anchor-link" href="#sec-14" aria-label="链接到此节">#</a></h3>
 <p><img src="./assets/images/stage2_all_combined_pic_cmp_v2_cmp.jpg" alt="论文配图"></p>
 <p><strong>图 6：</strong> 混合仿真器组件消融与跟踪分析。（A）对接触补偿和动作增量补偿的消融，以真机累积旋转量评估。柱状图显示在补充材料第 S2 节所规定的评估 rollout 上取得的平均累积旋转量（每项任务 5–50 次试验）。（B）四种 Pass 变体之间的跨任务跟踪：姿态误差、位置误差和存活比例（从上到下）。子面板表示源任务；各行表示目标任务（每项任务 20 条留出的轨迹）。误差以相对于经校准的解析仿真器的比值给出（$&lt;1$ 为优）；存活比例是指在仿真重放失败之前已重放的轨迹百分比（越高越好）。</p>
 <p><strong>组件消融实验。</strong> 将逐接触补偿与逐关节动作增量（delta-action）补偿相结合，比单独使用其中任何一种都能取得更高的真机平均性能，这表明二者之间可能存在协同效应（图 6（A））。在数据有限的情况下，仅接触补偿通常优于仅动作增量补偿，这与接触级纠正提供了有益的归纳偏置相一致。在 Triangle Pass (palm-down, reversed) 上出现的例外，可能反映了当成功转换样本稀缺时接触覆盖范围或轨迹质量的局限。</p>
 <p><strong>跨任务和策略更新的轨迹跟踪。</strong> 相对于经校准的解析仿真器，接触补偿在四种 Pass 变体的全部 16 个源–目标任务配对中，将留出轨迹的姿态误差降至解析仿真器误差值的 0.75–0.97 倍，位置误差降至其 0.45–0.99 倍，并且总体上提高了存活比例（图 6（B））。在全部十项任务上，这一优势依然存在，但随着策略更新而减弱（补充材料第 S3 节）。</p>
+<details class="annotation" id="note-fig6">
+  <summary><span class="annotation-label">读图 6</span><span>误差比是 0.75，究竟改善了多少？</span></summary>
+  <p>图 B 把补偿后的误差除以原仿真器的误差。假设原来的姿态误差为 8°，补偿后为 6°，比值就是 6 ÷ 8 = 0.75，误差减少了 25%。位置和姿态这两行越小越好，最下面的“存活比例”表示重放能走多远，越大越好。</p>
+  <p>四种 Pass 各自都可以作为学习补偿器的来源，也可以作为测试目标，所以一共有 4 × 4 = 16 种配对。特别值得看的是来源和目标不同的格子。它们检验从一种传递中学来的接触规律能否用到另一种。图 A 再检验用这样的仿真器练出的策略在真机上能转多久。</p>
+</details>
 <h3 id="sec-15">结构化潜变量探索与残差执行<a class="anchor-link" href="#sec-15" aria-label="链接到此节">#</a></h3>
 <p>我们的设计在关节间和时间维度上协调各项纠正，同时保留基策略的逐步反馈：学习到的表征仅对纠正量进行参数化，而基策略的指令绕过该表征。我们考察四个问题（图 7）：<strong>（1）</strong> 学习到的潜变量结构是否优于关节空间探索或更简单的空间与时间协调方式（A、B）？<strong>（2）</strong> 时间维度上协调的残差是否优于逐步残差（C）？<strong>（3）</strong> 以往的真机调优常使用分块策略（Yang et al. (2026a)）或学习到的动作接口（Zhu et al. (2026), Yang et al. (2026b)）；这些选择在动态任务上会如何影响基策略的性能（D）？<strong>（4）</strong> 在 RL 过程中，即使采用逐步重规划，残差执行是否仍优于完整的解码动作（E）？</p>
 <p><img src="./assets/images/stage_3_exploration_fig_v53_cmp.jpg" alt="论文配图"></p>
@@ -229,52 +373,145 @@
 <p><strong>（3）基策略中的动作分块。</strong> 直接预测或经由学习的解码器预测动作块的行为克隆策略，在执行第一个动作后进行重规划时性能会得到提升；而我们的单步第二阶段策略表现最好，或与最佳替代方案持平（D）。因此，在探索过程中应当保留基策略的逐步反馈。</p>
 <p><strong>（4）残差执行与完整动作执行对比。</strong> 完整解码动作探索在部分选定任务上随着逐步重规划而有所改善，但尽管已进行了保守调参，在全部四项任务上仍明显低于残差探索（E）：完整的控制指令依然受限于学习到的表征，而仅执行第一个动作的做法放弃了块内协调。</p>
 <p>学习曲线（A–C、E）报告的是训练 rollout 的性能，以避免频繁进行单独的硬件评估（Lei et al. (2026)）；探索噪声可能导致初期性能短暂下跌至确定性基策略性能之下。校准和保守调参的细节见补充材料第 S2 节。</p>
+<details class="annotation" id="note-fig7">
+  <summary><span class="annotation-label">读图 7</span><span>为什么图 C 支持动作分块，图 D 又强调逐步反馈？</span></summary>
+  <p>把“这一小段该怎样配合”与“此刻手指该动多少”分开。图 C 研究前一个问题，让几根手指在接下来的几步里配合着做小修正，比每步单独试更有效。图 D 研究后一个问题，若把整套动作预先定死，笔刚出现偏差时，策略就来不及调整。</p>
+  <p>图 E 把两者连起来看。让原控制器每步重新发指令，再叠加提前排好的修正。这样既有连贯的试探，又有及时的反馈。读曲线时还要区分实线的训练奖励与虚线的循环数，奖励高低取决于评分规则，不能直接读成成功百分比。</p>
+</details>
 <h2 id="sec-16">讨论<a class="anchor-link" href="#sec-16" aria-label="链接到此节">#</a></h2>
 <p>使用单一框架，RoboPSer 在市售的高自由度灵巧手上以 $1.48\pi$–$3.1\pi\,\mathrm{rad/s}$ 的笔轴角速度可靠地执行六项动态“笔”旋转技能，每项技能在 50 次试验中的成功率均不低于 90%。已有系统的转笔转速较慢 Wang et al. (2025), Liu et al. (2025), Li et al. (2026a), Wu et al. (2026)，而以往的快速旋转方案则针对特定任务，依赖专用硬件或软体操作器 Yao et al. (2025), Nakatani and Yamakawa (2023), Ishihara et al. (2006)。速度估计值见补充材料第 S2 节。</p>
 <p>在需要精细且受几何约束的手指步态的较慢任务中，我们实现了超过 20 分钟的持续旋转；在转笔之外的矩形板旋转任务中，持续旋转时间超过 30 分钟。这些结果延长了以往在具有挑战性的细长物体上演示的持续时长 Liu et al. (2025), Wang et al. (2025), Wu et al. (2026), Li et al. (2026a)。</p>
 <p>我们的共享逐接触神经补偿器保留了分析结构，并促进了策略精修中的跨接触泛化。在初步研究中，一个 NeRD 风格的混合模型 Xu et al. (2025) 和一个纯神经模型分别在数百万条仿真轨迹上进行训练，它们对留出集动作序列的预测效果良好，但在闭环反馈和策略优化下性能下降（补充材料第 S3 节）。碰撞几何形状未得到显式修正，补偿器的接触局部输入可能会吸收剩余的差异（补充材料第 S2 和 S3 节）。</p>
 <p>我们的框架在三个阶段都需要人工参与，但工作量仍然可控：每次失败的修正优化通常耗时不到 30 分钟，且除了最初的标注和编辑外，人工工作主要是重置实验装置和评定结果。图 3(C) 总结了人工投入和硬件耗时，完整的滚动轨迹预算、时间开销和计算细节见补充材料第 S2 节。</p>
 <p>由于手部尺寸的限制，部分任务需要使用相对较粗的笔，且训练过程（而非部署过程）依赖动作捕捉来获取轨迹和计算奖励。该系统假设初始抓握适合相应任务，不涉及自主初始化、从任意状态恢复或技能编排。零样本迁移仍然对几何形状、柔顺性和摩擦敏感，而未经过重复试验评估的变体仅能提供定性证据（补充材料第 S2 节）。未来的研究方向包括触觉传感、跨初始抓握的泛化以及自动重置。</p>
+<details class="annotation" id="note-limits">
+  <summary><span class="annotation-label">结论边界</span><span>如果把一支陌生的笔放在桌上，机器人会自己捡起来转吗？</span></summary>
+  <p>实验从适合对应动作的初始抓握开始。找到桌上的笔、把它捡起、摆到合适的指槽、掉落后自行恢复，都需要另外验证。训练中还有人检查失败、给部分尝试评分、复位装置。</p>
+  <p>因此，理解结果时最好把起点说完整。<strong>手里已经拿好合适的物体后，经过专门训练的控制器能否反复完成指定动作？</strong>开头的 98% 回答的是这个问题。</p>
+</details>
 <h2 id="sec-17">材料与方法<a class="anchor-link" href="#sec-17" aria-label="链接到此节">#</a></h2>
 <p><img src="./assets/images/method_21_cmo.jpg" alt="论文配图"></p>
 <p><strong>图 8：</strong> 三阶段 Sim-to-Real 框架概览。(A) 方法概览：校正优化实现初始成功，基于模型的精炼提升性能，无模型 RL 进一步提高可靠性。(B) 人工引导的校正优化。离线人工运动学引导与粗粒度接触分析，为每类目标失败定义由关键关节和运动方向构成的紧凑搜索空间。在此空间内对校正基元进行真实世界优化，得到精确、有效的校正序列。(C) 基于模型的精炼。共享的逐接触神经补偿器修正仿真器的接触计算；逐关节增量动作模型处理剩余偏差。(D) 结构化残差真实世界 RL。通过结构化动作空间探索残差动作序列，在保持高频闭环基础策略执行与细粒度控制的同时，将基础控制器保留在动作编解码器之外。</p>
-<p>我们旨在开发一种用于可靠执行高难度手内操作的 Sim-to-Real 框架，并以十项具有多样化迁移挑战的转笔任务作为结构化测试平台（图 2(A)）。直接迁移的成功率为零，使得首次完成任务十分困难；而可靠执行进一步要求对初始手–物体构型、接触交互和执行器响应在逐次试验间的差异，以及累积误差均具有鲁棒性。
-在缺乏初始成功的情况下，常见的基于模型和无模型方法面临相互耦合的挑战：失败的 rollout（采样轨迹）提供的数据覆盖有限，难以据此学到准确且可泛化的动力学 Fey et al. (2025), He et al. (2025), Liu et al. (2025), Xu et al. (2025), Shi et al. (2024)，而初始性能较弱的策略会使真实世界探索的成本高到难以承受 Zhu et al. (2026), Yu et al. (2026), Yang et al. (2026b), Luo et al. (2025), Han et al. (2026), Lei et al. (2026), Sun and Song (2026)。因此，我们设计了三个相互衔接、彼此互补的阶段，在现实可行的真实世界交互预算内，逐步从任务完成推进到可靠性提升（图 8）。
-离线人工引导的校正优化首先解决关键失败并建立初始成功。由此得到的轨迹覆盖了关键的任务阶段转移，为学习一个用于精炼策略的仿真器提供了信息丰富的数据。在我们的实验中，持续进行基于模型的精炼所带来的收益逐渐递减（图 3(B)）；若要取得进一步收益，可能需要数量大幅增加、且覆盖更宽泛分布的真实世界数据，以实现准确且可泛化的接触建模。由于精炼后的策略降低了探索成本，我们因此转向无模型真实世界 RL，直接优化任务性能与可靠性。</p>
+<details class="annotation" id="note-fig8">
+  <summary><span class="annotation-label">读图 8</span><span>三处都在做“补偿”，到底改了谁？</span></summary>
+  <p><strong>B 改机器人的动作。</strong> S1 从失败录像中找到一小段有用的修正，训练出能按当前情况给动作加修正的策略。这部分会留在后续控制器里。</p>
+  <p><strong>C 改训练环境。</strong> S2 在模拟器内部调整接触计算，还在模拟器接收关节指令时补偿偏差。用这个环境把基础策略练好后，真机执行时无须运行这套仿真器。</p>
+  <p><strong>D 再改机器人的动作。</strong> S3 固定前面已有的控制能力，学习一段段额外的修正。读后面的公式时，先认清式（1）作用于仿真，式（4）才写出每一步实际执行的动作。</p>
+</details>
+<p>我们旨在开发一种用于可靠执行高难度手内操作的 Sim-to-Real 框架，并以十项具有多样化迁移挑战的转笔任务作为结构化测试平台（图 2(A)）。直接迁移的成功率为零，使得首次完成任务十分困难；而可靠执行进一步要求对初始手–物体构型、接触交互和执行器响应在逐次试验间的差异，以及累积误差均具有鲁棒性。</p>
+<p>在缺乏初始成功的情况下，常见的基于模型和无模型方法面临相互耦合的挑战：失败的 rollout（采样轨迹）提供的数据覆盖有限，难以据此学到准确且可泛化的动力学 Fey et al. (2025), He et al. (2025), Liu et al. (2025), Xu et al. (2025), Shi et al. (2024)，而初始性能较弱的策略会使真实世界探索的成本高到难以承受 Zhu et al. (2026), Yu et al. (2026), Yang et al. (2026b), Luo et al. (2025), Han et al. (2026), Lei et al. (2026), Sun and Song (2026)。因此，我们设计了三个相互衔接、彼此互补的阶段，在现实可行的真实世界交互预算内，逐步从任务完成推进到可靠性提升（图 8）。</p>
+<p>离线人工引导的校正优化首先解决关键失败并建立初始成功。由此得到的轨迹覆盖了关键的任务阶段转移，为学习一个用于精炼策略的仿真器提供了信息丰富的数据。在我们的实验中，持续进行基于模型的精炼所带来的收益逐渐递减（图 3(B)）；若要取得进一步收益，可能需要数量大幅增加、且覆盖更宽泛分布的真实世界数据，以实现准确且可泛化的接触建模。由于精炼后的策略降低了探索成本，我们因此转向无模型真实世界 RL，直接优化任务性能与可靠性。</p>
 <h3 id="sec-18">人工引导的校正优化<a class="anchor-link" href="#sec-18" aria-label="链接到此节">#</a></h3>
-<p>防止灾难性失败——物体掉落、旋转停滞或非预期运动——可能需要对手部构型、接触模式和作用力进行大幅度调整。纠正这类失败为实现初始成功提供了一条途径，但现有方法在我们的任务中受到局限。人工接管 Kelly et al. (2019), Zhu et al. (2026), Li et al. (2026b), Han et al. (2026) 要求快速、对力敏感的校正，这些校正须能预判接触动力学并允许策略恢复执行（图 5(B,C)）；通过直接引导手指进行在线修复 Li et al. (2026c) 面临同样的要求，并且还需要柔顺硬件。任务特定的启发式方法可校正钢琴演奏中的手指对齐 Xie et al. (2026)，但对于我们任务中相互耦合的铰接体动力学与手–物体接触动力学，校正往往需要在快速运动过程中进行，很难仅凭直觉预先指定。基础模型智能体 Liu et al. (2023), Guo et al. (2024), Dai et al. (2025), Lin et al. (2026) 缺乏接触动力学层面的物理依据，而专门的恢复策略 Thananjeyan et al. (2021) 面临循环依赖：学习恢复能力本身就需要原任务所需的能力。直接进行真实世界优化提供了一种替代方案，但无约束搜索的成本高得令人难以承受。
-我们的方法建立在真实世界校正优化之上。我们通过离线人工引导与粗粒度接触分析来缩小搜索空间，并用低维基元对校正进行参数化——这些基元在应对简短、有针对性的校正时仍保持足够的表现力——从而使问题变得可处理；优化通常只需不到 10 次迭代，每次失败耗时一般不超过 30 分钟。
-根据手部与物体状态以及所施加动作的动作捕捉记录，标注人员离线确定目标失败发生的起始时刻 $t_{\mathrm{fail}}$，并在需要时于交互式查看器中指定期望的物体位置、姿态或两者（图 5）。
-给定已识别的失败和指定的目标，我们设计了两条互补的途径，为校正基元的真实世界优化构建紧凑的搜索空间。每条途径提出候选关节和运动方向，并且仅在需要时调用。在人工引导的运动学校正中，标注人员编辑手部构型，渐进式逆运动学倾向于只修改少数几个关节，这些关节的索引和位移方向构成一个运动学候选方案。由于运动学编辑对力调整的指导作用有限，粗粒度物理引导的接触校正提出用于细粒度接触力调整的关节与方向。对于每个接触或近接触 $i$（在物体保持原始位姿、手部处于任意运动学编辑后状态的情形下进行评估），操作 $o_{i}$ 增强（$+$）、减弱（$-$）或保持（$0$）该接触。粗粒度接触模型为每种操作赋予一个力增量代理 $\Delta\widehat{\mathbf{f}}_{i}(o_{i})$，并由接触点雅可比矩阵确定可行的关节及运动方向符号。姿态目标 $R^{\star}$ 定义了期望的力矩方向 $\widehat{\boldsymbol{\tau}}_{d}$；我们选择有利于该旋转的切向方向，并按照力矩对齐度 $s_{R}(\mathbf{o})=\widehat{\boldsymbol{\tau}}_{d}^{\top}\sum_{i=1}^{m}\mathbf{r}_{i}\times\Delta\widehat{\mathbf{f}}_{i}(o_{i})$ 对可行的组合 $\mathbf{o}=(o_{1},\ldots,o_{m})$ 排序，其中 $\mathbf{r}_{i}$ 是从物体参考点指向接触点 $i$ 的向量。位置目标可能揭示出更早开始的漂移，因此我们回溯到其手–物体接触关系与经编辑的失败帧最匹配的那一帧，选择抵抗该漂移的切向方向，并按合力对齐度对组合排序。运动学、姿态和位置候选各自构成独立的候选集。每个候选指定关节索引、运动方向和峰值校正帧。
-我们从每个启用的候选集中按推荐顺序各取一个候选，并联合优化它们的校正基元。每个关节的增量动作（delta-action）序列通常由三个高斯脉冲组成，这些脉冲具有可学习的中心、宽度和峰值幅度，并带有由所提议运动方向决定的正负号，无需逐时间步优化即可刻画校正的时机、持续时间和强度。CMA-ES Hansen and Ostermeier (2001) 利用人工针对每次真实世界干预给出的 $[-1,1]$ 区间内的评分来优化这些参数。通常，排名最高的接触操作提案就已足够。
-一旦这些基元能够实现完整回合的成功执行，我们便利用真实世界 rollout 训练一个校正策略，将基础策略的观测和预测动作映射为一个加性校正量。基础策略与校正策略共同构成第一阶段的控制器（详见补充材料第 S1 节）。</p>
+<p>防止灾难性失败——物体掉落、旋转停滞或非预期运动——可能需要对手部构型、接触模式和作用力进行大幅度调整。纠正这类失败为实现初始成功提供了一条途径，但现有方法在我们的任务中受到局限。人工接管 Kelly et al. (2019), Zhu et al. (2026), Li et al. (2026b), Han et al. (2026) 要求快速、对力敏感的校正，这些校正须能预判接触动力学并允许策略恢复执行（图 5(B,C)）；通过直接引导手指进行在线修复 Li et al. (2026c) 面临同样的要求，并且还需要柔顺硬件。任务特定的启发式方法可校正钢琴演奏中的手指对齐 Xie et al. (2026)，但对于我们任务中相互耦合的铰接体动力学与手–物体接触动力学，校正往往需要在快速运动过程中进行，很难仅凭直觉预先指定。基础模型智能体 Liu et al. (2023), Guo et al. (2024), Dai et al. (2025), Lin et al. (2026) 缺乏接触动力学层面的物理依据，而专门的恢复策略 Thananjeyan et al. (2021) 面临循环依赖：学习恢复能力本身就需要原任务所需的能力。直接进行真实世界优化提供了一种替代方案，但无约束搜索的成本高得令人难以承受。</p>
+<p>我们的方法建立在真实世界校正优化之上。我们通过离线人工引导与粗粒度接触分析来缩小搜索空间，并用低维基元对校正进行参数化——这些基元在应对简短、有针对性的校正时仍保持足够的表现力——从而使问题变得可处理；优化通常只需不到 10 次迭代，每次失败耗时一般不超过 30 分钟。</p>
+<p>根据手部与物体状态以及所施加动作的动作捕捉记录，标注人员离线确定目标失败发生的起始时刻 $t_{\mathrm{fail}}$，并在需要时于交互式查看器中指定期望的物体位置、姿态或两者（图 5）。</p>
+<details class="annotation" id="note-search">
+  <summary><span class="annotation-label">方法 S1</span><span>人只在回放上改一帧，机器人怎么知道该动哪个关节？</span></summary>
+  <p>标注人先找失败开始的时刻。笔碰到地面时往往已经太迟，要往前找，从哪一帧开始，手指挡住了笔，或笔开始往下滑？把笔应该在的位置和朝向标出来，就是给出目标<strong>位姿</strong>。</p>
+  <p>知道各关节角度，算出指尖在哪里，叫正运动学。反过来，把画面里的指尖挪到想要的位置，再求哪些关节该弯多少，叫<strong>逆运动学（IK）</strong>。这里优先少改几个关节，尽量保留其他手指已经做对的动作。</p>
+</details>
+<p>给定已识别的失败和指定的目标，我们设计了两条互补的途径，为校正基元的真实世界优化构建紧凑的搜索空间。每条途径提出候选关节和运动方向，并且仅在需要时调用。在人工引导的运动学校正中，标注人员编辑手部构型，渐进式逆运动学倾向于只修改少数几个关节，这些关节的索引和位移方向构成一个运动学候选方案。由于运动学编辑对力调整的指导作用有限，粗粒度物理引导的接触校正提出用于细粒度接触力调整的关节与方向。对于每个接触或近接触 $i$（在物体保持原始位姿、手部处于任意运动学编辑后状态的情形下进行评估），操作 $o_{i}$ 增强（$+$）、减弱（$-$）或保持（$0$）该接触。粗粒度接触模型为每种操作赋予一个力增量代理 $\Delta\widehat{\mathbf{f}}_{i}(o_{i})$，并由接触点雅可比矩阵确定可行的关节及运动方向符号。姿态目标 $R^{\star}$ 定义了期望的力矩方向 $\widehat{\boldsymbol{\tau}}_{d}$；我们选择有利于该旋转的切向方向，并按照力矩对齐度 $s_{R}(\mathbf{o})=\widehat{\boldsymbol{\tau}}_{d}^{\top}\sum_{i=1}^{m}\mathbf{r}_{i}\times\Delta\widehat{\mathbf{f}}_{i}(o_{i})$ 对可行的组合 $\mathbf{o}=(o_{1},\ldots,o_{m})$ 排序，其中 $\mathbf{r}_{i}$ 是从物体参考点指向接触点 $i$ 的向量。位置目标可能揭示出更早开始的漂移，因此我们回溯到其手–物体接触关系与经编辑的失败帧最匹配的那一帧，选择抵抗该漂移的切向方向，并按合力对齐度对组合排序。运动学、姿态和位置候选各自构成独立的候选集。每个候选指定关节索引、运动方向和峰值校正帧。</p>
+<details class="annotation" id="note-torque">
+  <summary><span class="annotation-label">力学入门</span><span>怎样读懂那串带叉号的力矩公式？</span></summary>
+  <p>用手推门时，在把手处横着推，通常比贴着门轴推更容易把门转开。笔也一样。公式中的 <strong>r</strong> 是从参考点指向接触点的箭头，<strong>Δf</strong> 是预计增加或减少的力。叉乘 r × Δf 表示这次力的变化能让笔朝哪个方向转、转动作用有多大。</p>
+  <p>把各处的力矩加起来，再与期望的转轴方向做点积，相当于只看其中有多少在帮忙往目标方向转。若主要问题是笔往下滑，就改看合力能否抵消漂移。雅可比矩阵在这里帮助判断，哪个关节朝哪个方向微动，才会让接触点往希望的方向走。</p>
+  <p>这些力是粗略估计，得分用来给候选方案排顺序。排在前面的方案还得拿到真机上试。</p>
+</details>
+<p>我们从每个启用的候选集中按推荐顺序各取一个候选，并联合优化它们的校正基元。每个关节的增量动作（delta-action）序列通常由三个高斯脉冲组成，这些脉冲具有可学习的中心、宽度和峰值幅度，并带有由所提议运动方向决定的正负号，无需逐时间步优化即可刻画校正的时机、持续时间和强度。CMA-ES Hansen and Ostermeier (2001) 利用人工针对每次真实世界干预给出的 $[-1,1]$ 区间内的评分来优化这些参数。通常，排名最高的接触操作提案就已足够。</p>
+<p>一旦这些基元能够实现完整回合的成功执行，我们便利用真实世界 rollout 训练一个校正策略，将基础策略的观测和预测动作映射为一个加性校正量。基础策略与校正策略共同构成第一阶段的控制器（详见补充材料第 S1 节）。</p>
+<details class="annotation" id="note-pulses">
+  <summary><span class="annotation-label">方法 S1</span><span>三个高斯脉冲怎样变成可重复的动作？</span></summary>
+  <p>想象把手指轻抬一下再放回去。画出额外抬高的幅度随时间的变化，就得到一个小山包。峰顶在哪一刻、山有多宽、有多高，分别控制时机、持续时间和强度。把几个山包叠起来，就能表示先让开、再逐渐恢复之类的变化。</p>
+  <p>搜索算法 <strong>CMA-ES</strong> 每轮试几组参数，人按真机效果打分。算法根据排名，调整下一轮更常尝试的参数范围和组合。这样无须知道每个参数改一点会让分数精确变多少。</p>
+  <p>最后用记录训练校正策略。它读取当下的观测和基础策略准备发出的动作，预测该额外加多少。把试出来的做法教给一个随时可调用的策略，这一步叫“蒸馏”。</p>
+</details>
 <h3 id="sec-19">通过混合仿真进行基于模型的策略精修<a class="anchor-link" href="#sec-19" aria-label="链接到此节">#</a></h3>
-<p>尽管失败恢复能够实现初始成功，策略在面对多变的执行条件和累积漂移时仍然脆弱，而剩余失败的数量及其在逐次试验间的变异性使得进一步的校正优化难以扩展。由于第一阶段的轨迹覆盖了所有任务阶段，我们利用它们从有限的真实世界数据中学习任务相关的动力学，用于策略精修。要使这种基于模型的精炼有效，核心挑战在于平衡所学动力学模型的表达能力与泛化能力 Liu et al. (2025), Li et al. (2025), Xu et al. (2025), Shi et al. (2024), Fey et al. (2025)：模型必须准确捕捉接触动力学，并泛化到策略更新过程中探索出的行为。纯神经模型可能难以泛化，而降阶模型保真度有限，无法准确建模接触动力学 Liu et al. (2025)。混合仿真 Xu et al. (2025), Ataei et al. (2026), Heiden et al. (2021) 提供了另一种选择，其有效性取决于解析组件与学习组件如何分配建模职责，以及神经补偿的粒度。
-为了在支持泛化的同时追求全阶动力学建模，我们采用了一种混合方法。我们的核心观察是：接触动力学是操作的核心，却又难以被准确建模。其核心思想是在 MuJoCo Warp Google DeepMind and NVIDIA (2025)（MuJoCo Todorov et al. (2012) 的一种 GPU 加速实现）的物理仿真循环内嵌入一个共享的逐接触神经补偿器，在保留其求解器的同时修正其解析接触模型，并在动作接口处设置逐关节增量动作模型来补偿剩余偏差。
-解析仿真器采用凸软约束对法向接触和摩擦进行建模。每个接触的响应由其参考加速度 $\mathbf{a}_{\mathrm{ref},c}\in\mathbb{R}^{n_{c}}$ 和逆正则化权重 $\mathbf{D}_{c}\in\mathbb{R}_{&gt;0}^{n_{c}}$ 共同决定：前者是一个校正运动目标，其中虚拟弹簧抵抗穿透、阻尼阻碍接触相对运动；后者决定了软响应被驱动至该目标的严格程度（权重越大，驱动越强；权重越小，允许的柔顺性越高）。$n_{c}$ 为接触约束的维度。接触约束与所有其他有效约束一起进入耦合求解，以确定力和加速度。
-我们学习一个共享网络，在耦合求解之前通过调制 $\mathbf{a}_{\mathrm{ref},c}$ 和 $\mathbf{D}_{c}$ 来校正接触响应，同时保留解析求解器及其接触可行性条件。在每个物理仿真步中，该网络根据局部坐标系特征 $\mathcal{C}_{c}$ 预测 $(\mathbf{u}_{D,c},\mathbf{u}_{a,c})=g_{\theta}(\mathcal{C}_{c},\mathbf{a}_{\mathrm{ref},c},\mathbf{D}_{c})$，其中 $\mathcal{C}_{c}$ 编码了几何、接触参数、运动学和约束量；预测结果在界限内对 $\mathbf{D}_{c}$ 进行乘性缩放，并对 $\mathbf{a}_{\mathrm{ref},c}$ 进行加性偏移：</p>
+<p>尽管失败恢复能够实现初始成功，策略在面对多变的执行条件和累积漂移时仍然脆弱，而剩余失败的数量及其在逐次试验间的变异性使得进一步的校正优化难以扩展。由于第一阶段的轨迹覆盖了所有任务阶段，我们利用它们从有限的真实世界数据中学习任务相关的动力学，用于策略精修。要使这种基于模型的精炼有效，核心挑战在于平衡所学动力学模型的表达能力与泛化能力 Liu et al. (2025), Li et al. (2025), Xu et al. (2025), Shi et al. (2024), Fey et al. (2025)：模型必须准确捕捉接触动力学，并泛化到策略更新过程中探索出的行为。纯神经模型可能难以泛化，而降阶模型保真度有限，无法准确建模接触动力学 Liu et al. (2025)。混合仿真 Xu et al. (2025), Ataei et al. (2026), Heiden et al. (2021) 提供了另一种选择，其有效性取决于解析组件与学习组件如何分配建模职责，以及神经补偿的粒度。</p>
+<p>为了在支持泛化的同时追求全阶动力学建模，我们采用了一种混合方法。我们的核心观察是：接触动力学是操作的核心，却又难以被准确建模。其核心思想是在 MuJoCo Warp Google DeepMind and NVIDIA (2025)（MuJoCo Todorov et al. (2012) 的一种 GPU 加速实现）的物理仿真循环内嵌入一个共享的逐接触神经补偿器，在保留其求解器的同时修正其解析接触模型，并在动作接口处设置逐关节增量动作模型来补偿剩余偏差。</p>
+<p>解析仿真器采用凸软约束对法向接触和摩擦进行建模。每个接触的响应由其参考加速度 $\mathbf{a}_{\mathrm{ref},c}\in\mathbb{R}^{n_{c}}$ 和逆正则化权重 $\mathbf{D}_{c}\in\mathbb{R}_{&gt;0}^{n_{c}}$ 共同决定：前者是一个校正运动目标，其中虚拟弹簧抵抗穿透、阻尼阻碍接触相对运动；后者决定了软响应被驱动至该目标的严格程度（权重越大，驱动越强；权重越小，允许的柔顺性越高）。$n_{c}$ 为接触约束的维度。接触约束与所有其他有效约束一起进入耦合求解，以确定力和加速度。</p>
+<details class="annotation" id="note-contact">
+  <summary><span class="annotation-label">方法 S2</span><span>两根手指同时夹笔，为什么不能各算各的？</span></summary>
+  <p>想象左右两根手指夹住同一支笔。左边多推一点，笔的位置会变，右边承受的力也会变。沿表面垂直方向的力叫法向力，沿表面阻碍相对滑动的是摩擦力。它们共同决定笔接下来怎样运动。</p>
+  <p>“逐接触”表示每个接触点都单独读取附近的情况。“共享”表示这些点都使用同一套网络参数，各自的输入不同，输出也可以不同。最后由物理求解器把所有接触一起算，找到同一支笔和整只手能同时满足的运动结果。</p>
+</details>
+<p>我们学习一个共享网络，在耦合求解之前通过调制 $\mathbf{a}_{\mathrm{ref},c}$ 和 $\mathbf{D}_{c}$ 来校正接触响应，同时保留解析求解器及其接触可行性条件。在每个物理仿真步中，该网络根据局部坐标系特征 $\mathcal{C}_{c}$ 预测 $(\mathbf{u}_{D,c},\mathbf{u}_{a,c})=g_{\theta}(\mathcal{C}_{c},\mathbf{a}_{\mathrm{ref},c},\mathbf{D}_{c})$，其中 $\mathcal{C}_{c}$ 编码了几何、接触参数、运动学和约束量；预测结果在界限内对 $\mathbf{D}_{c}$ 进行乘性缩放，并对 $\mathbf{a}_{\mathrm{ref},c}$ 进行加性偏移：</p>
 <div class="math-block">$$\begin{aligned}
 \widetilde{\mathbf{D}}_{c} &amp;= \eta\,\exp\!\left(\alpha_{c}\tanh(\mathbf{u}_{D,c})\right)\odot\mathbf{D}_{c},\\
 \widetilde{\mathbf{a}}_{\mathrm{ref},c} &amp;= \mathbf{a}_{\mathrm{ref},c}+\beta_{c}\tanh(\mathbf{u}_{a,c}),
 \end{aligned} \tag{1}$$</div>
-<p>其中各运算均为逐元素运算，$\alpha_{c}$ 和 $\beta_{c}$ 限定校正的界限，$\eta&gt;0$ 是按环境划分的重归一化因子，在训练过程中松弛至 $1$（补充材料第 S1 节）。由于无法获得真值补偿目标，我们通过 RL 轨迹跟踪 Hwangbo et al. (2019), He et al. (2025) 来训练 $g_{\theta}$：将基础策略与校正策略共同作用产生的真实世界轨迹，从记录的初始状态开始以开环方式重放，并用加权奖励衡量仿真手部与物体状态同记录状态之间的一致程度。
-为补偿接触建模公式及其他解析组件中的剩余偏差，我们遵循先前工作 Liu et al. (2025), Fey et al. (2025)，学习在动作接口处运行的逐关节增量动作模型。每个模型根据对应关节的状态–动作历史预测一个加性校正量，并通过限制输入维度来鼓励泛化。这些模型的训练目标是使校正动作下的仿真转移与原始动作下的真实世界转移相一致。在缺乏动作校正真值的情况下，我们通过轨迹匹配 Liu et al. (2025) 来训练增量动作模型。我们首先学习一个近似接触补偿仿真器的可微动力学模型，根据一段较短的状态与动作历史预测下一状态。随后冻结该模型，利用在该仿真器中精炼后的策略所采集的真实世界轨迹，通过它反向传播多步手部关节误差和物体姿态误差，以此训练增量动作模型。
-我们在接触补偿仿真器中采用近端策略优化（PPO） Schulman et al. (2017) 对基础策略进行微调，同时保持第一阶段的校正策略冻结，且不将其纳入仿真。我们使用精炼后的基础策略和校正策略，在接触补偿仿真器中（仅使用基础策略）以及硬件上采集 rollout。我们用这些数据训练增量动作模型，随后在同时启用两种补偿器的情况下进一步微调基础策略。每个阶段都以前一阶段的 critic 进行热启动（特征定义、奖励和训练细节见补充材料第 S1 和 S2 节）。</p>
+<details class="annotation" id="note-eq1">
+  <summary><span class="annotation-label">公式 1</span><span>第一行用乘法，第二行用加法，分别在调什么？</span></summary>
+  <p>下标 c 表示某个接触点，符号上方的波浪线表示修正后的量。可以先读第二行。<strong>参考加速度</strong>告诉求解器希望接触处的相对运动怎样改变。网络给它加一个有正有负的偏移，例如让已经压在一起的表面更快分开。</p>
+  <p>再读第一行。<strong>D</strong> 表示要求多严格地接近这个目标。假设某一项原来是 4，总倍率是 1.5，修正后就是 6。指数函数 exp 始终给出正数，乘上正的 η 和原权重后，权重仍然为正。⊙ 表示相应位置的数字逐个相乘。</p>
+  <p>两行里都有 tanh，它把任意大小的输入压到 −1 与 1 之间。α 限制指数里的变化，β 限制加速度偏移。可以自检一下，若网络两路输出都是 0，且 η = 1，那么两行都还原为仿真器原来的值。</p>
+</details>
+<p>其中各运算均为逐元素运算，$\alpha_{c}$ 和 $\beta_{c}$ 限定校正的界限，$\eta&gt;0$ 是按环境划分的重归一化因子，在训练过程中松弛至 $1$（补充材料第 S1 节）。由于无法获得真值补偿目标，我们通过 RL 轨迹跟踪 Hwangbo et al. (2019), He et al. (2025) 来训练 $g_{\theta}$：将基础策略与校正策略共同作用产生的真实世界轨迹，从记录的初始状态开始以开环方式重放，并用加权奖励衡量仿真手部与物体状态同记录状态之间的一致程度。</p>
+<p>为补偿接触建模公式及其他解析组件中的剩余偏差，我们遵循先前工作 Liu et al. (2025), Fey et al. (2025)，学习在动作接口处运行的逐关节增量动作模型。每个模型根据对应关节的状态–动作历史预测一个加性校正量，并通过限制输入维度来鼓励泛化。这些模型的训练目标是使校正动作下的仿真转移与原始动作下的真实世界转移相一致。在缺乏动作校正真值的情况下，我们通过轨迹匹配 Liu et al. (2025) 来训练增量动作模型。我们首先学习一个近似接触补偿仿真器的可微动力学模型，根据一段较短的状态与动作历史预测下一状态。随后冻结该模型，利用在该仿真器中精炼后的策略所采集的真实世界轨迹，通过它反向传播多步手部关节误差和物体姿态误差，以此训练增量动作模型。</p>
+<details class="annotation" id="note-training">
+  <summary><span class="annotation-label">方法 S2</span><span>没人知道正确的接触参数，网络靠什么学习？</span></summary>
+  <p>真机记录告诉我们，发出一串指令以后，指尖和笔实际上走到了哪里。让模拟器从相同起点重放同一串指令，比较两边的运动，越接近就给越高的分。这样可以用看得见的轨迹来监督难以直接测量的接触变化。</p>
+  <p>还有些偏差会留在关节响应里。研究者先训练一个可微的近似模型，让它学会预测下一步，再固定它，沿着多步预测误差往回算，估计该怎样改模拟器收到的指令。重放更接近真机说明预测有改善，仍要靠真机测试确认新策略真的更好。</p>
+</details>
+<p>我们在接触补偿仿真器中采用近端策略优化（PPO） Schulman et al. (2017) 对基础策略进行微调，同时保持第一阶段的校正策略冻结，且不将其纳入仿真。我们使用精炼后的基础策略和校正策略，在接触补偿仿真器中（仅使用基础策略）以及硬件上采集 rollout。我们用这些数据训练增量动作模型，随后在同时启用两种补偿器的情况下进一步微调基础策略。每个阶段都以前一阶段的 critic 进行热启动（特征定义、奖励和训练细节见补充材料第 S1 和 S2 节）。</p>
+<details class="annotation" id="note-ppo">
+  <summary><span class="annotation-label">方法 S2</span><span>仿真器学好了，为什么还要再练策略？</span></summary>
+  <p>假设原来的模拟笔很涩，策略习惯了早松手。现在把模拟笔调得和真笔一样滑，原策略仍然会早松手。需要在修正后的环境里重新练习，才有机会学会晚一点松手。</p>
+  <p>这里用的 PPO 是一种强化学习算法。它让表现好的动作以后更可能出现，同时抑制一次更新把策略改得过多。critic 负责估计从当前情况继续执行能拿到多少回报。沿用上一阶段的估计作为起点，就叫“热启动”。</p>
+</details>
 <h3 id="sec-20">通过结构化残差真实世界 RL 提升可靠性<a class="anchor-link" href="#sec-20" aria-label="链接到此节">#</a></h3>
-<p>在我们的实验中，进一步开展真实世界数据采集和基于模型的精炼所带来的改进逐渐减小（图 3(B)），这可能反映了残余的预测误差：随着更新后的策略遇到现有数据覆盖不足的状态和接触转移，这些误差随之显现。由于基于模型的精炼得到了更强的基础策略，从而降低了探索成本，我们接下来引入真实世界 RL，通过直接交互来提升可靠性。
-要针对高动态、大作用力、接触敏感的操作实现有效的真实世界 RL，需要样本高效的协同探索、响应迅速的反馈和精确的指令。协调性不佳的关节扰动可能破坏接触。从学习到的潜在表征生成协同动作 Yang et al. (2026b), Zhu et al. (2026), Yu et al. (2026) 可以提高样本效率，且已被广泛采用，但让完整指令经由这些表征传输可能会引入重建误差、限制校正性探索，或者当动作被分块时延迟反馈。
-在这些工作的基础上，我们构建了一个时空结构化的潜在动作空间，用于任务相关的探索。然而，我们仅将其用于对基础策略的低频残差校正，基础策略本身仍保留高频闭环执行，从而将探索与反馈控制分离开来。
-从精炼策略在真实世界和混合仿真器中的 rollout 出发，我们将每个观测 $\mathbf{o}_{t}$ 与其随后的动作块 $\mathbf{A}_{t}=[\mathbf{a}_{t},\ldots,\mathbf{a}_{t+T_{c}-1}]^{\top}\in\mathbb{R}^{T_{c}\times d_{a}}$ 配对，其中 $T_{c}$ 为动作块长度，$d_{a}$ 为动作维度。一个通过均方误差行为克隆训练的多层感知机预测器 $\pi_{\omega}^{T_{c}}$ 输出参考动作块 $\mathbf{A}^{\mathrm{ref}}_{t}=\pi_{\omega}^{T_{c}}(\mathbf{o}_{t})$。另外，一个变分编码器 $q_{\eta}$ 和一个条件流匹配解码器 $\mathbf{D}_{\psi}$ 在标准化动作块上进行联合训练，损失函数包括流匹配损失 Lipman et al. (2022) 以及朝向标准高斯先验的 Kullback–Leibler（KL）正则项。
-利用这些模型，我们在第二阶段精炼后的基础策略之上增加一个潜在调制器 $\pi_{\mathrm{mod},\vartheta}$，该调制器通过无模型真实世界 RL 训练，以进一步提升性能。在每个动作块边界处，我们对参考动作块进行编码，并从调制器中采样一个潜在校正量：</p>
+<p>在我们的实验中，进一步开展真实世界数据采集和基于模型的精炼所带来的改进逐渐减小（图 3(B)），这可能反映了残余的预测误差：随着更新后的策略遇到现有数据覆盖不足的状态和接触转移，这些误差随之显现。由于基于模型的精炼得到了更强的基础策略，从而降低了探索成本，我们接下来引入真实世界 RL，通过直接交互来提升可靠性。</p>
+<p>要针对高动态、大作用力、接触敏感的操作实现有效的真实世界 RL，需要样本高效的协同探索、响应迅速的反馈和精确的指令。协调性不佳的关节扰动可能破坏接触。从学习到的潜在表征生成协同动作 Yang et al. (2026b), Zhu et al. (2026), Yu et al. (2026) 可以提高样本效率，且已被广泛采用，但让完整指令经由这些表征传输可能会引入重建误差、限制校正性探索，或者当动作被分块时延迟反馈。</p>
+<p>在这些工作的基础上，我们构建了一个时空结构化的潜在动作空间，用于任务相关的探索。然而，我们仅将其用于对基础策略的低频残差校正，基础策略本身仍保留高频闭环执行，从而将探索与反馈控制分离开来。</p>
+<p>从精炼策略在真实世界和混合仿真器中的 rollout 出发，我们将每个观测 $\mathbf{o}_{t}$ 与其随后的动作块 $\mathbf{A}_{t}=[\mathbf{a}_{t},\ldots,\mathbf{a}_{t+T_{c}-1}]^{\top}\in\mathbb{R}^{T_{c}\times d_{a}}$ 配对，其中 $T_{c}$ 为动作块长度，$d_{a}$ 为动作维度。一个通过均方误差行为克隆训练的多层感知机预测器 $\pi_{\omega}^{T_{c}}$ 输出参考动作块 $\mathbf{A}^{\mathrm{ref}}_{t}=\pi_{\omega}^{T_{c}}(\mathbf{o}_{t})$。另外，一个变分编码器 $q_{\eta}$ 和一个条件流匹配解码器 $\mathbf{D}_{\psi}$ 在标准化动作块上进行联合训练，损失函数包括流匹配损失 Lipman et al. (2022) 以及朝向标准高斯先验的 Kullback–Leibler（KL）正则项。</p>
+<details class="annotation" id="note-codec">
+  <summary><span class="annotation-label">方法 S3</span><span>动作块、潜变量和解码器怎样连起来？</span></summary>
+  <p>把未来几步的指令排成一张表，每行是一个时刻，每列是一个关节的动作分量。表有 T<sub>c</sub> 行、d<sub>a</sub> 列，整张表就是<strong>动作块</strong>。预测器根据当前观测，模仿已有轨迹，先填出一张参考表。</p>
+  <p>编码器把这张表概括成一组数，叫<strong>潜变量</strong>。它们可以一起描述多根手指怎样接力，并不要求某一个数专门代表某一根手指。解码器再根据这组数，从随机噪声出发，逐步生成动作表。训练它学习这个生成过程的方法叫流匹配。</p>
+  <p>KL 正则项鼓励编码得到的分布接近预设的标准高斯分布，方便在这个空间里采样和调整。下一步要试的就是，稍微改变这组数，能不能得到一套更合拍的手指动作。</p>
+</details>
+<p>利用这些模型，我们在第二阶段精炼后的基础策略之上增加一个潜在调制器 $\pi_{\mathrm{mod},\vartheta}$，该调制器通过无模型真实世界 RL 训练，以进一步提升性能。在每个动作块边界处，我们对参考动作块进行编码，并从调制器中采样一个潜在校正量：</p>
 <div class="math-block">$$\mathbf{z}_{t}\sim q_{\eta}(\cdot\mid\mathbf{A}^{\mathrm{ref}}_{t}),\qquad\Delta\mathbf{z}_{t}\sim\pi_{\mathrm{mod},\vartheta}(\cdot\mid\mathbf{o}_{t},\mathbf{z}_{t}). \tag{2}$$</div>
+<details class="annotation" id="note-eq2">
+  <summary><span class="annotation-label">公式 2</span><span>这一行里的两个“～”各在抽取什么？</span></summary>
+  <p>这里的 ～ 表示“从某个概率分布中取一个样本”。左边，编码器看过参考动作块后，给出代表这段动作的一组数 z。右边，调制器同时看当前观测 o 和刚才的 z，提出一个改动量 Δz。</p>
+  <p>可以把这次试探想象成“前几步让中指多让开一点，后几步再跟上”。这是对一段协同变化的直观描述。真正采样的是数字向量，还需要下一式把它翻成各个关节的指令差。</p>
+</details>
 <p>使用相同的高斯初始化 $\boldsymbol{\epsilon}_{t}$ 对参考潜在变量与调制后的潜在变量进行解码，得到残差动作块</p>
 <div class="math-block">$$\Delta\mathbf{A}_{t}=\mathbf{D}_{\psi}(\mathbf{z}_{t}+\beta_{r}\Delta\mathbf{z}_{t};\boldsymbol{\epsilon}_{t})-\mathbf{D}_{\psi}(\mathbf{z}_{t};\boldsymbol{\epsilon}_{t}), \tag{3}$$</div>
+<details class="annotation" id="note-eq3">
+  <summary><span class="annotation-label">公式 3</span><span>为什么要解码两次，还要用同一份随机噪声？</span></summary>
+  <p>先解码原来的 z，再解码改过的 z + 0.25 × Δz。两次都从同一份噪声 ε 出发，才能把由随机起点不同带来的差异排除掉。用改后结果减去原结果，留下来的就是<strong>残差</strong>。</p>
+  <p>假设某个关节在同一步两次解码的值在改动前后分别为 0.40 和 0.46，残差就是 +0.06。如果 Δz 为零，两次输入完全相同，差就为零。即使解码器本身没能完美复原参考动作，这时也不会改动基础指令。</p>
+  <p>注意 0.25 乘在潜变量的改动上。解码器是非线性的，所以不能理解成每根手指都多动 25%。</p>
+</details>
 <p>其中 $\beta_{r}=0.25$ 用于缩放潜在调制量。在每个控制步，我们都根据最新观测重新计算基础策略动作，并加上相应的残差：</p>
 <div class="math-block">$$\mathbf{a}^{\mathrm{exec}}_{t+k}=\pi_{\mathrm{base}}(\mathbf{o}_{t+k})+\alpha_{r}\,\Delta\mathbf{A}_{t}[k],\qquad k=0,\ldots,T_{c}-1, \tag{4}$$</div>
-<p>其中 $\alpha_{r}$ 用于缩放残差，$\pi_{\mathrm{base}}$ 包含第二阶段精炼后的基础策略和第一阶段的校正策略。因此，$\Delta\mathbf{z}_{t}=\mathbf{0}$ 即恢复基础策略的动作；而每个动作块施加一次的非零调制，在基础策略保留其细粒度指令和原始反馈频率的同时，实现了结构化探索。
-我们采用 Soft Actor-Critic（SAC） Haarnoja et al. (2018) 训练该调制器，先在仿真中预训练其 actor 和 critics，随后在真实机器人上继续训练；在真实机器人上，动作捕捉提供物体位姿，用于计算任务特定的奖励和进行终止判断（详见补充材料第 S1 节）。</p>
+<details class="annotation" id="note-feedback">
+  <summary><span class="annotation-label">公式 4</span><span>提前算好八步修正，为什么每一步仍然能纠偏？</span></summary>
+  <p>以 Pass-V-R 为例，控制器每秒约更新 30 次，残差块长 8 步，覆盖约 0.27 秒。块开始时就算好这 8 步各自的修正。走到第 3 步时，取第 3 份修正，同时用<strong>此刻</strong>的关节观测重新计算基础动作。式中的 k 从 0 数起，所以第 3 步取 k = 2。</p>
+  <p>沿用<a href="#note-eq3">公式（3）的算例</a>，残差为 +0.06。假设这一步基础指令是 0.70，最终缩放系数 α<sub>r</sub> 取 0.5，便得到 <strong>0.70 + 0.5 × 0.06 = 0.73</strong>。如果手指受到阻挡，最新观测让基础指令变为 0.62，同一份修正就得到 0.65。</p>
+  <p>所以提前排好的是一串增量。完整指令仍然每步更新。这里的频率和块长取自原文的<a href="https://arxiv.org/html/2611.41908v2#S2.SSx3.SSSx1">仿真与控制设置</a>及<a href="https://arxiv.org/html/2611.41908v2#S2.SSx7.SSSx2.Px8">动作块长度选择 ↗</a>，不同任务的设置会变。</p>
+  <p><a href="#sec-1">返回初读导览 ↑</a></p>
+</details>
+<p>其中 $\alpha_{r}$ 用于缩放残差，$\pi_{\mathrm{base}}$ 包含第二阶段精炼后的基础策略和第一阶段的校正策略。因此，$\Delta\mathbf{z}_{t}=\mathbf{0}$ 即恢复基础策略的动作；而每个动作块施加一次的非零调制，在基础策略保留其细粒度指令和原始反馈频率的同时，实现了结构化探索。</p>
+<p>我们采用 Soft Actor-Critic（SAC） Haarnoja et al. (2018) 训练该调制器，先在仿真中预训练其 actor 和 critics，随后在真实机器人上继续训练；在真实机器人上，动作捕捉提供物体位姿，用于计算任务特定的奖励和进行终止判断（详见补充材料第 S1 节）。</p>
+<details class="annotation" id="note-sac">
+  <summary><span class="annotation-label">方法 S3</span><span>最后还在学什么？“无模型”为什么也有神经网络？</span></summary>
+  <p>这一阶段固定基础策略和动作表征，主要训练负责提出 Δz 的调制器。SAC 中的 actor 提出改法，critic 估计这样改以后能获得多少累计奖励。训练时也鼓励保留一些尝试不同做法的机会，以免太早只用同一种改法。</p>
+  <p>“无模型”说的是在真机上更新策略时，直接利用试出来的结果，不必先学出一个能预测手和笔下一步运动的动力学模型。它仍然可以使用神经网络，也可以先在仿真里练习。</p>
+</details>
 <h3 id="sec-21">统计分析<a class="anchor-link" href="#sec-21" aria-label="链接到此节">#</a></h3>
 <p>成功率是单回合试验中成功试验所占的比例。对于持续旋转，平均旋转圈数（average episodes）是每次试验完成的任务特定旋转周期（episode）的平均数目，包括小数部分的进度。为限制硬件磨损和执行器发热，我们在部分泛化与适应变体上评估了 10–40 次而非 50 次试验，并报告 95% Wilson 得分区间以反映由此产生的不确定性。补充材料第 S2 节给出了各任务特定的定义、成功判据和评估方案。真实世界结果中，每种学习配置仅进行一次训练运行，并对所得到的控制器进行重复评估。每次运行都需要数小时的有人监督的硬件交互，无论在我们的实验中（图 3(C)）还是在先前工作 Mahmood et al. (2018), Kalashnikov et al. (2018) 中都是如此；真实世界 RL 研究通常报告每种配置单次运行的结果 Wu et al. (2022)，即便仿真基准测试通常也仅对每个任务进行少数几次运行评估 Agarwal et al. (2021)。因此，我们将比较建立在跨任务一致的差异之上。一名独立评分者按照这些判据，对随机抽取的一半真实世界评估视频（5 个视频、250 次试验）重新评分，结果与所有原始评分一致（Cohen’s $\kappa=1.00$）。</p>
+<details class="annotation" id="note-wilson">
+  <summary><span class="annotation-label">统计入门</span><span>10 次全成功和 50 次全成功，证据一样强吗？</span></summary>
+  <p>两者的观测成功率都为 100%。如果把每次试验近似看作相互独立、成功机会相同的尝试，按文中使用的 95% Wilson 方法演算，10/10 对应的区间约为 <strong>72%–100%</strong>，50/50 约为 <strong>93%–100%</strong>。多测几次，即使仍然全成功，也能把不确定范围缩小。</p>
+  <p>可以反过来想，假如真实成功率只有 90%，连续成功 10 次的概率仍约为 35%，连续成功 50 次则只约为 0.52%。这也解释了为什么一次连续运行中的相邻循环，不能随意当作一批独立重置的试验来套用这个计算。</p>
+</details>
+<details class="annotation" id="note-repeat">
+  <summary><span class="annotation-label">统计入门</span><span>重复测控制器、重新训练、重新评分，分别验证什么？</span></summary>
+  <p><strong>重复执行</strong>检验已经练好的控制器能否稳定完成动作。<strong>重新训练</strong>才检验换个随机起点、从头再练能否得到同样好的控制器。本文每个真机学习配置只训练了一次，未测量多次独立训练之间的差异。见<a href="https://arxiv.org/html/2611.41908v2#S2.SSx1.SSSx2.Px8">原文评估说明 ↗</a>。</p>
+  <p><strong>重新评分</strong>检验人对成败的判断是否一致。另一位评分者复核了 250 次试验，κ = 1 表示抽查的判断完全一致。两人都认定某次失败，也属于判断一致，所以这个数衡量的是评分可靠性。</p>
+</details>
 <h2 id="sec-22">致谢<a class="anchor-link" href="#sec-22" aria-label="链接到此节">#</a></h2>
 <p>我们感谢 Haochen Huang 在仿真方面的讨论以及对基于模型精修部分描述的反馈。</p>
 <p>本研究部分得到新一代人工智能国家科技重大专项（No. 2025ZD0122905；H.W.）的资助。</p>
@@ -376,6 +613,35 @@
   <script src="./_shared/js/auto-render.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
+      // Keep each note readable without JavaScript. Enhance bulk reading and deep links.
+      var notes = Array.from(document.querySelectorAll('details.annotation'));
+      var toggleNotes = document.getElementById('toggle-notes');
+      function allNotesOpen() {
+        return notes.every(function (note) { return note.open; });
+      }
+      function updateNotesButton() {
+        toggleNotes.textContent = allNotesOpen() ? '收起全部批注' : '展开全部批注';
+      }
+      toggleNotes.hidden = false;
+      toggleNotes.addEventListener('click', function () {
+        var expand = !allNotesOpen();
+        notes.forEach(function (note) { note.open = expand; });
+        updateNotesButton();
+      });
+      notes.forEach(function (note) {
+        note.addEventListener('toggle', updateNotesButton);
+      });
+      function revealNote() {
+        var target = document.getElementById(location.hash.slice(1));
+        if (target && target.matches('details.annotation')) target.open = true;
+      }
+      window.addEventListener('hashchange', revealNote);
+      document.querySelectorAll('a[href^="#note-"]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          document.getElementById(link.hash.slice(1)).open = true;
+        });
+      });
+      revealNote();
       // Style figure captions and tables
       document.querySelectorAll('#content p').forEach(function (p) {
         var t = p.textContent.trim();
